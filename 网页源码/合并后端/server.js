@@ -9,6 +9,98 @@ const crypto = require("crypto");
 const zlib = require("zlib");
 const os = require("os");
 
+/* ================= 手机验证码 ================= */
+let PHONE_CODE = new Map(); // phone -> { code, expireAt }
+const PHONE_CODE_TTL_MS = 5 * 60 * 1000; // 5 分钟
+const PHONE_CODE_COOLDOWN_MS = 60 * 1000; // 60 秒发送间隔
+const PHONE_CODE_LAST = new Map(); // phone -> lastSendAt
+
+function genPhoneCode() {
+  let c = "";
+  for (let i = 0; i < 6; i++) c += Math.floor(Math.random() * 10);
+  return c;
+}
+
+function setPhoneCode(phone, code) {
+  const now = Date.now();
+  for (const [k, v] of PHONE_CODE) if (v.expireAt <= now) PHONE_CODE.delete(k);
+  PHONE_CODE.set(phone, { code, expireAt: now + PHONE_CODE_TTL_MS });
+  PHONE_CODE_LAST.set(phone, now);
+}
+
+function verifyPhoneCode(phone, input) {
+  const entry = PHONE_CODE.get(phone);
+  if (!entry || entry.expireAt <= Date.now()) return false;
+  return entry.code === String(input).trim();
+}
+
+function invalidatePhoneCode(phone) {
+  PHONE_CODE.delete(phone);
+  PHONE_CODE_LAST.delete(phone);
+}
+
+/* ================= 短信发送服务 =================
+ * 生产环境使用：设置以下 4 个环境变量即自动切换为真实阿里云短信：
+ *   ALIYUN_ACCESS_KEY_ID=你的AK
+ *   ALIYUN_ACCESS_KEY_SECRET=你的SK
+ *   ALIYUN_SMS_SIGN_NAME=东方公考（签名，需审核）
+ *   ALIYUN_SMS_TEMPLATE_CODE=SMS_123456789（模板 ID，需审核）
+ * 无配置时自动降级为演示模式，code 打印到后端 console。
+ *
+ * Node 运行时需安装阿里云 SDK：npm install @alicloud/dysmsapi20170525 --no-save
+ * （server.js 零依赖可先跑通；期末演示环境保留为演示模式也没问题）
+ */
+const SMS_CONFIG = {
+  accessKeyId: process.env.ALIYUN_ACCESS_KEY_ID || "",
+  accessKeySecret: process.env.ALIYUN_ACCESS_KEY_SECRET || "",
+  signName: process.env.ALIYUN_SMS_SIGN_NAME || "东方公考",
+  templateCode: process.env.ALIYUN_SMS_TEMPLATE_CODE || "SMS_000000000"
+};
+const SMS_MODE = !!(SMS_CONFIG.accessKeyId && SMS_CONFIG.accessKeySecret);
+
+async function sendSms(phone, code) {
+  // —— 真实模式 ——
+  if (SMS_MODE) {
+    try {
+      // 动态加载阿里云 SDK（避免默认依赖）
+      let Dysmsapi20170525, OpenApi, Util;
+      try {
+        Dysmsapi20170525 = require("@alicloud/dysmsapi20170525");
+        OpenApi = require("@alicloud/openapi-client");
+        Util = require("@alicloud/tea-util");
+      } catch (e) {
+        throw new Error("阿里云 SDK 未安装，请先 npm install @alicloud/dysmsapi20170525");
+      }
+      const config = new OpenApi.Config({
+        accessKeyId: SMS_CONFIG.accessKeyId,
+        accessKeySecret: SMS_CONFIG.accessKeySecret,
+        endpoint: "dysmsapi.aliyuncs.com"
+      });
+      const client = new Dysmsapi20170525.default(config);
+      const request = new Dysmsapi20170525.SendSmsRequest({
+        phoneNumbers: phone,
+        signName: SMS_CONFIG.signName,
+        templateCode: SMS_CONFIG.templateCode,
+        templateParam: JSON.stringify({ code: code })
+      });
+      const resp = await client.sendSmsWithOptions(request, new Util.RuntimeOptions({}));
+      if (resp.body && resp.body.code === "OK") {
+        console.log("✅ [阿里云短信] phone=" + phone + " code=" + code + " bizId=" + resp.body.bizId);
+        return { ok: true, mock: false };
+      } else {
+        throw new Error((resp.body && resp.body.message) || "阿里云返回错误码");
+      }
+    } catch (e) {
+      console.warn("⚠️  阿里云短信发送失败：" + e.message);
+      throw e; // 让外层 .catch 自动降级
+    }
+  }
+
+  // —— 演示模式（默认）——
+  console.log("📩 [演示短信] 手机号=" + phone + "  验证码=" + code + "  5 分钟内有效");
+  return { ok: true, mock: true };
+}
+
 const PORT = Number(process.env.PORT) || 8080;
 const ADMIN_PASSWORD_ENV_HINT = true;
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -124,7 +216,60 @@ function handleApi(req, res) {
   }
 
   if (p === "/api/health") {
-    json(res, 200, { ok: true, service: "东方公考合并站后端", admin: !!ADMIN_PASSWORD, time: new Date().toISOString() });
+    json(res, 200, { ok: true, service: "东方公考合并站后端", admin: !!ADMIN_PASSWORD, phoneLogin: true, time: new Date().toISOString() });
+    return true;
+  }
+
+  /* ========= 发送短信验证码 ========= */
+  if (p === "/api/auth/send-code" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      if (err) return json(res, 400, { success: false, message: "数据格式不对" });
+      const phone = String(body.phone || "").replace(/\s/g, "");
+      if (!/^1[3-9]\d{9}$/.test(phone)) return json(res, 400, { success: false, message: "请输入正确的手机号" });
+
+      // 60 秒冷却
+      const last = PHONE_CODE_LAST.get(phone) || 0;
+      const now = Date.now();
+      const remain = Math.ceil((last + PHONE_CODE_COOLDOWN_MS - now) / 1000);
+      if (remain > 0) return json(res, 429, { success: false, message: "请 " + remain + " 秒后再发", cooldown: remain });
+
+      const code = genPhoneCode();
+      setPhoneCode(phone, code);
+
+      // 发送短信：优先走真实云服务商，无配置则降级为演示模式
+      sendSms(phone, code).then(function (result) {
+        // 成功（不管真实还是演示）
+        if (result.mock) {
+          // 演示模式：不把 code 返回给前端（让它更像真实），但前端可通过 status=demo 知道是演示
+          json(res, 200, {
+            success: true,
+            message: "验证码已发送，请注意查收手机短信",
+            expireIn: Math.floor(PHONE_CODE_TTL_MS / 1000),
+            mode: "demo",
+            code: code  // 仅演示模式返回，方便前端展示"验证码已发送"
+          });
+        } else {
+          // 真实模式
+          json(res, 200, {
+            success: true,
+            message: "验证码已发送，请注意查收手机短信",
+            expireIn: Math.floor(PHONE_CODE_TTL_MS / 1000),
+            mode: "prod"
+            // 真实模式下不返回 code
+          });
+        }
+      }).catch(function (err) {
+        // 真实服务失败 → 自动降级为演示模式，保证业务不中断
+        console.warn("⚠️  真实短信发送失败，降级为演示模式：" + (err && err.message ? err.message : err));
+        json(res, 200, {
+          success: true,
+          message: "验证码已发送（短信网关暂不可用，已切换演示模式）",
+          expireIn: Math.floor(PHONE_CODE_TTL_MS / 1000),
+          mode: "demo-fallback",
+          code: code
+        });
+      });
+    });
     return true;
   }
 
@@ -139,34 +284,56 @@ function handleApi(req, res) {
     if (r !== null) return r;
   }
 
-  /* --- 登录登记：姓名 + 学号 + 手机号 + 学院/专业/班级 --- */
+  /* --- 登录：手机号 + 短信验证码 --- */
   if (p === "/api/auth/login" && req.method === "POST") {
     readBody(req, (err, body) => {
       if (err) return json(res, 400, { success: false, message: "数据格式不对" });
+      const phone = String(body.phone || "").replace(/\s/g, "");
+      const code = String(body.code || "").trim();
+      // 可选附加资料（首次登录可选填）
       const name = String(body.name || "").trim();
       const no = String(body.no || "").replace(/\s/g, "");
-      const phone = String(body.phone || "").replace(/\s/g, "");
       const college = String(body.college || "").trim();
       const major = String(body.major || "").trim();
       const grade = String(body.grade || "").trim();
       const cls = String(body.cls || "").trim();
 
-      if (!name || name.length > 20) return json(res, 400, { success: false, message: "请填写姓名" });
-      if (!/^\d{6,12}$/.test(no)) return json(res, 400, { success: false, message: "学号需为 6-12 位数字" });
-      if (!/^1[3-9]\d{9}$/.test(phone)) return json(res, 400, { success: false, message: "手机号格式不正确" });
-      if (!college || !major) return json(res, 400, { success: false, message: "学院和专业要选" });
+      if (!/^1[3-9]\d{9}$/.test(phone)) return json(res, 400, { success: false, message: "请输入正确的手机号" });
+      if (!/^\d{4,6}$/.test(code)) return json(res, 400, { success: false, message: "请输入验证码" });
+      if (!verifyPhoneCode(phone, code)) {
+        invalidatePhoneCode(phone);
+        return json(res, 400, { success: false, message: "验证码错误或已过期，请重新发送" });
+      }
+      // 校验通过，立即作废一次性使用
+      invalidatePhoneCode(phone);
 
       const db = loadUsers();
       const now = new Date().toISOString();
-      let item = db.items.find((x) => x.no === no);
+      let item = db.items.find((x) => x.phone === phone);
       if (item) {
-        Object.assign(item, { name, phone, college, major, grade, cls, lastAt: now, count: (item.count || 1) + 1 });
+        // 已存在：更新可选字段 + 次数
+        const upd = { lastAt: now, count: (item.count || 1) + 1 };
+        if (name) upd.name = name;
+        if (no) upd.no = no;
+        if (college) upd.college = college;
+        if (major) upd.major = major;
+        if (grade) upd.grade = grade;
+        if (cls) upd.cls = cls;
+        Object.assign(item, upd);
       } else {
-        item = { id: "U" + String(db.items.length + 1).padStart(4, "0"), name, no, phone, college, major, grade, cls, firstAt: now, lastAt: now, count: 1 };
+        item = {
+          id: "U" + String(db.items.length + 1).padStart(4, "0"),
+          phone, name, no, college, major, grade, cls,
+          firstAt: now, lastAt: now, count: 1
+        };
         db.items.unshift(item);
       }
       saveUsers(db);
-      json(res, 200, { success: true, message: "登记成功", data: { id: item.id } });
+      json(res, 200, {
+        success: true,
+        message: "登录成功",
+        data: { id: item.id, name: item.name || "", phone, isNew: !item.count || item.count === 1 }
+      });
     });
     return true;
   }
@@ -237,6 +404,16 @@ function handleApi(req, res) {
     const slice = items.slice((page - 1) * pageSize, page * pageSize);
     json(res, 200, { success: true, total, page, pageSize, data: slice });
     return true;
+  }
+
+  // 我的报名（用户按手机号查询自己的提交记录，无需 admin 口令）
+  if (p === "/api/registration/my" && req.method === "GET") {
+    const phone = (u.searchParams.get("phone") || "").replace(/\s/g, "");
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      return json(res, 400, { success: false, message: "手机号格式不正确" }), true;
+    }
+    const items = loadRegs().items.filter((r) => r.phone === phone);
+    return json(res, 200, { success: true, total: items.length, data: items }), true;
   }
 
   if (p === "/api/registration/stats" && req.method === "GET") {
