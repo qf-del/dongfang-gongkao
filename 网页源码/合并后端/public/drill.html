@@ -2028,92 +2028,6 @@ body::before {
   flex: 1;
 }
 
-/* ---------------- 我的 ---------------- */
-.me-head {
-  padding: calc(24px + env(safe-area-inset-top, 0px)) 18px 22px;
-  background: linear-gradient(150deg, #123a4a 0%, #17525f 55%, #1a6a6f 100%);
-  color: #fff;
-  border-radius: 0 0 26px 26px;
-}
-
-.me-profile {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.avatar-lg {
-  width: 54px;
-  height: 54px;
-  border-radius: 17px;
-  background: linear-gradient(135deg, #62a8ff, #2f8bff);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 21px;
-  font-weight: 800;
-  color: #fff;
-  flex: none;
-}
-
-.me-name {
-  font-size: 19px;
-  font-weight: 750;
-}
-
-.me-sub {
-  font-size: 11.5px;
-  opacity: 0.75;
-  margin-top: 3px;
-}
-
-.me-edit {
-  margin-left: auto;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.14);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.me-edit svg {
-  width: 15px;
-  height: 15px;
-}
-
-.me-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-  margin-top: 18px;
-}
-
-.me-stat {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 13px;
-  padding: 10px;
-  text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.me-stat b {
-  display: block;
-  font-size: 18px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-
-.me-stat span {
-  font-size: 10.5px;
-  opacity: 0.8;
-}
-
-.me-body {
-  padding: 16px;
-}
-
 .stat-card {
   padding: 16px;
   border-radius: 18px;
@@ -3902,8 +3816,7 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
     { key: "home", label: "首页", icon: "home", hash: "#/home" },
     { key: "library", label: "题库", icon: "book", hash: "#/library" },
     { key: "exam", label: "模考", icon: "exam", hash: "#/exam" },
-    { key: "pk", label: "对战", icon: "pk", hash: "#/pk" },
-    { key: "me", label: "我的", icon: "user", hash: "#/me" }
+    { key: "pk", label: "对战", icon: "pk", hash: "#/pk" }
   ];
 
   function cleanup() {
@@ -4784,7 +4697,7 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
       }
     `;
 
-    view.querySelector("#bookBack").onclick = () => goBack("#/me");
+    view.querySelector("#bookBack").onclick = () => goBack("#/home");
     const redo = view.querySelector("#redoAll");
     if (redo) {
       redo.onclick = () =>
@@ -4811,120 +4724,6 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
         b.textContent = el.hidden ? "查看答案与解析" : "收起解析";
       };
     });
-  }
-
-  /* ============================ 我的 ============================ */
-  function renderMe() {
-    setChrome({ showTab: true, active: "me" });
-    const totals = Store.totals();
-    const exams = Store.exams();
-    const pk = Store.state.pk;
-    const wrongCount = Store.wrongIds().length;
-    const favCount = Store.favIds().length;
-
-    view.innerHTML = `
-      <section class="me-head">
-        <div class="me-profile">
-          <div class="avatar-lg">${UI.esc(Store.nickname.charAt(0))}</div>
-          <div>
-            <div class="me-name">${UI.esc(Store.nickname)}</div>
-            <div class="me-sub">备考第 ${Math.max(1, Math.ceil((Date.now() - Store.state.createdAt) / 86400000))} 天 · 坚持就是胜利</div>
-          </div>
-          <button class="me-edit" id="editName" aria-label="修改昵称">${UI.icon("edit")}</button>
-        </div>
-        <div class="me-stats">
-          <div class="me-stat"><b>${totals.attempts}</b><span>累计做题</span></div>
-          <div class="me-stat"><b>${totals.accuracy}%</b><span>正确率</span></div>
-          <div class="me-stat"><b>${pk.win}</b><span>PK 胜场</span></div>
-        </div>
-      </section>
-      <div class="me-body">
-        <div class="stat-card">
-          <div class="stat-card-head"><b>各模块掌握情况</b><span>按答题正确率</span></div>
-          ${MODULES.map((m) => {
-            const st = Store.moduleStat(m.key);
-            return `<div class="module-stat">
-              <span class="module-stat-name">${m.name}</span>
-              <div class="module-stat-bar"><i style="width:${st.accuracy}%;background:${m.color}"></i></div>
-              <span class="module-stat-val">${st.attempts ? st.accuracy + "% · " + st.attempts + "题" : "未练习"}</span>
-            </div>`;
-          }).join("")}
-        </div>
-
-        <div class="list">
-          <button class="list-item" id="meBank">
-            <span class="list-icon" style="background:#e9f2ff;color:#2f8bff">${UI.icon("book")}</span>
-            <span>题库管理</span>
-            <span class="value">${Store.customQuestions().length} 题</span>
-            <span class="chev">›</span>
-          </button>
-          <button class="list-item" id="meWrong">
-            <span class="list-icon" style="background:#feecec;color:#f2555a">${UI.icon("wrong")}</span>
-            <span>错题本</span>
-            <span class="value">${wrongCount} 题</span>
-            <span class="chev">›</span>
-          </button>
-          <button class="list-item" id="meFav">
-            <span class="list-icon" style="background:#fff7e6;color:#f5a623">${UI.icon("star")}</span>
-            <span>我的收藏</span>
-            <span class="value">${favCount} 题</span>
-            <span class="chev">›</span>
-          </button>
-          <button class="list-item" id="meExam">
-            <span class="list-icon" style="background:#eaf4ff;color:#2f8bfa">${UI.icon("exam")}</span>
-            <span>模考记录</span>
-            <span class="value">${exams.length} 次</span>
-            <span class="chev">›</span>
-          </button>
-          <button class="list-item" id="mePk">
-            <span class="list-icon" style="background:#fff1e8;color:#ff6234">${UI.icon("trophy")}</span>
-            <span>PK 战绩</span>
-            <span class="value">${pk.win}胜 ${pk.lose}负 ${pk.draw}平</span>
-            <span class="chev">›</span>
-          </button>
-        </div>
-
-        <div class="list">
-          <button class="list-item danger" id="clearData">
-            <span class="list-icon" style="background:#feecec;color:#f2555a">${UI.icon("trash")}</span>
-            <span>清除学习数据</span>
-            <span class="chev">›</span>
-          </button>
-        </div>
-
-        <div class="about-note">
-          本应用为本地刷题工具，答题记录保存在当前浏览器。PK 对战需要通过 Node 服务启动后，在同一局域网内使用；单机可使用 AI 陪练模式。
-        </div>
-        <div style="text-align:center;color:#b6c2cb;font-size:11px;margin-top:18px">公考随身练 · 仅供学习练习使用</div>
-      </div>
-    `;
-
-    view.querySelector("#editName").onclick = async () => {
-      const name = await UI.prompt({ title: "修改昵称", value: Store.nickname, maxlength: 10, placeholder: "请输入昵称" });
-      if (name) {
-        Store.setNickname(name);
-        UI.toast("昵称已更新");
-        renderMe();
-      }
-    };
-    view.querySelector("#meBank").onclick = () => go("#/bank");
-    view.querySelector("#meWrong").onclick = () => go("#/wrong");
-    view.querySelector("#meFav").onclick = () => go("#/fav");
-    view.querySelector("#meExam").onclick = () => go("#/exam");
-    view.querySelector("#mePk").onclick = () => go("#/pk");
-    view.querySelector("#clearData").onclick = async () => {
-      const ok = await UI.confirm({
-        title: "清除学习数据",
-        text: "将删除全部答题记录、错题、收藏与模考成绩，且无法恢复。",
-        ok: "确认清除",
-        danger: true
-      });
-      if (ok) {
-        Store.reset();
-        UI.toast("学习数据已清除");
-        renderMe();
-      }
-    };
   }
 
   /* ============================ 题库管理：导入 / 录入 ============================ */
@@ -5451,6 +5250,22 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
     return { path, params };
   }
 
+  /* 「我的」统一由外层站点顶部导航承担，刷题页不再单独维护 */
+  function openTopMe() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location) {
+        window.parent.location.hash = "#/me/profile";
+        try {
+          window.parent.scrollTo(0, 0);
+        } catch (e) {}
+        return;
+      }
+    } catch (e) {
+      /* 跨域场景忽略，走下面的兜底 */
+    }
+    location.href = "index.html#/me/profile";
+  }
+
   function route() {
     cleanup();
     if (window.PK && PK.unmount) PK.unmount();
@@ -5476,7 +5291,7 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
     if (path === "/wrong") return renderQuestionBook("wrong");
     if (path === "/fav") return renderQuestionBook("fav");
     if (path === "/bank") return renderBank();
-    if (path === "/me") return renderMe();
+    if (path === "/me") return openTopMe();
     if (path === "/pk") {
       setChrome({ showTab: true, active: "pk" });
       PK.mount(view, {
