@@ -304,9 +304,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .adm-tbl th:nth-child(8),.adm-tbl td:nth-child(8){display:none}
 }
 /* ===== 登录闸门 ===== */
-#loginGate{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 0%,#f8f2e5 0%,#f4ede0 60%,#efe7d8 100%);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:26px 16px 40px}
+#loginGate{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 0%,#f8f2e5 0%,#f4ede0 60%,#efe7d8 100%);display:flex;justify-content:center;overflow:auto;padding:26px 16px}
 #loginGate.off{display:none}
-.lg-card{width:100%;max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 24px 24px;box-shadow:0 18px 40px rgba(23,20,15,.10)}
+.lg-card{width:100%;max-width:440px;margin:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 24px 24px;box-shadow:0 18px 40px rgba(23,20,15,.10)}
 .lg-brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .lg-brand .dot{width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:17px}
 .lg-brand b{font-size:15.5px;letter-spacing:.02em}
@@ -316,6 +316,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .lg-field label{display:block;font-size:12.5px;color:var(--ink-soft);margin-bottom:6px}
 .lg-field input,.lg-field select{width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:11px 12px;font-size:15px;background:#fffdf8;outline:none;color:var(--ink)}
 .lg-field input:focus,.lg-field select:focus{border-color:var(--brand)}
+.lg-captcha-row{position:relative}
+.lg-captcha-row input{padding-right:106px}
+.lg-captcha-row #lgSendCode{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:32px;padding:0 12px;font-size:13px;font-weight:600;background:#00c08a;color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.lg-captcha-row #lgSendCode:disabled{cursor:default}
 .lg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lg-err{color:#b3261e;font-size:12.5px;min-height:18px;margin:2px 0 6px}
 .lg-btn{width:100%;border:0;border-radius:999px;background:var(--brand);color:#fff;font-size:15px;padding:13px 0;cursor:pointer;font-family:inherit;letter-spacing:.02em}
@@ -390,7 +394,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <label>短信验证码</label>
       <div class="lg-captcha-row">
         <input id="lgCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 位数字验证码" autocomplete="off" style="flex:1">
-        <button type="button" id="lgSendCode" style="padding:0 14px;height:40px;font-size:14px;background:#00c08a;color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">获取验证码</button>
+        <button type="button" id="lgSendCode">获取验证码</button>
       </div>
       <div id="lgDemoCode" style="display:none;margin-top:6px;padding:6px 10px;background:#fff8e1;border:1px solid #ffe082;border-radius:6px;font-size:13px;color:#b57f00">📩 演示模式 — 验证码：<b id="lgDemoCodeVal" style="font-size:16px;color:#e65100;letter-spacing:2px">______</b></div>
     </div>
@@ -1664,6 +1668,33 @@ window.GK_API=false;
   overlay.addEventListener('click',function(e){ if(e.target===overlay) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
 
+  // 读取刷题数据：兼容刷题页 records[题号]={a,c,last} 与旧版 records[模块]=[{correct}]
+  function readPractice(){
+    var st=null; try{ st=JSON.parse(localStorage.getItem('gk_practice_v1')||'null'); }catch(e){}
+    if(!st) return null;
+    var rec=st.records||{}, done=0, correct=0, wrong=0;
+    Object.keys(rec).forEach(function(k){
+      var v=rec[k];
+      if(Array.isArray(v)){ v.forEach(function(r){ done++; if(r&&r.correct) correct++; }); }
+      else if(v&&typeof v==='object'){
+        done+=Number(v.a)||0; correct+=Number(v.c)||0;
+        if(v.last==='wrong') wrong++;
+      }
+    });
+    var daily=st.daily||{}, d=new Date();
+    var pad=function(n){ return String(n).length<2?'0'+n:''+n; };
+    var today=daily[d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())];
+    var pk=st.pk||{};
+    return {
+      done:done, correct:correct, wrong:wrong,
+      rate:done?Math.round(correct/done*100):0,
+      favs:(st.favs||[]).length,
+      today:(today&&today.n)||0,
+      exams:(st.exams||[]).length,
+      pkWin:pk.win||0, pkLose:pk.lose||0
+    };
+  }
+
   var PANELS={
     profile:{
       title:'👤 个人中心',
@@ -1676,9 +1707,8 @@ window.GK_API=false;
         var phone=(u&&u.phone)||'';
         var phoneMask=phone?phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'):'未绑定手机号';
         var favs=(st&&st.favs)?st.favs.length:0;
-        var records=(st&&st.records)||{};
-        var done=0,correct=0;
-        Object.keys(records).forEach(function(m){ (records[m]||[]).forEach(function(r){ done++; if(r&&r.correct) correct++; }); });
+        var ps=readPractice();
+        var done=ps?ps.done:0, correct=ps?ps.correct:0, rate=ps?ps.rate:0;
         var avHtml=avatar?'<img src="'+avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">':esc(nick.slice(0,1));
         var h='<div style="display:flex;align-items:center;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)">'
           +'<span id="pfAvatar" class="um-avatar" style="width:64px;height:64px;font-size:24px;flex:0 0 64px;overflow:hidden;cursor:pointer" title="点击更换头像">'+avHtml+'</span>'
@@ -1692,7 +1722,7 @@ window.GK_API=false;
         h+='<div class="uc-grid" style="margin-top:18px">'
           +'<div class="uc-stat"><b>'+done+'</b><small>已刷题数</small></div>'
           +'<div class="uc-stat"><b>'+correct+'</b><small>答对题数</small></div>'
-          +'<div class="uc-stat"><b>'+(done?Math.round(correct/done*100):0)+'%</b><small>正确率</small></div>'
+          +'<div class="uc-stat"><b>'+rate+'%</b><small>正确率</small></div>'
           +'<div class="uc-stat"><b>'+favs+'</b><small>收藏</small></div>'
           +'</div>';
         h+='<div class="uc-field" style="margin-top:20px"><label>昵称</label><input id="pfNick" value="'+esc(nick)+'" placeholder="输入昵称" maxlength="20"></div>';
@@ -1779,74 +1809,50 @@ window.GK_API=false;
       title:'⭐ 我的收藏',
       sub:'来自刷题页的收藏与统计',
       render:function(u,body){ body=body||document.getElementById('ucBody');
-        var raw=localStorage.getItem('gk_practice_v1');
-        if(!raw){ body.innerHTML='<div class="uc-empty">还没刷过题<br>去 <a href="#/drill" style="color:var(--brand)">刷题</a> 页开始吧</div>'; return; }
-        var st; try{ st=JSON.parse(raw); }catch(e){ st=null; }
-        if(!st){ body.innerHTML='<div class="uc-empty">数据损坏</div>'; return; }
-        var favs=(st.favs||[]).length;
-        var records=st.records||{};
-        var totalDone=0,totalCorrect=0;
-        Object.keys(records).forEach(function(m){
-          (records[m]||[]).forEach(function(r){
-            totalDone++;
-            if(r&&r.correct) totalCorrect++;
-          });
-        });
+        var ps=readPractice();
+        if(!ps){ body.innerHTML='<div class="uc-empty">还没刷过题<br>去 <a href="#/drill" style="color:var(--brand)">刷题</a> 页开始吧</div>'; return; }
         var h='<div class="uc-grid">';
-        h+='<div class="uc-stat"><b>'+favs+'</b><small>收藏题目</small></div>';
-        h+='<div class="uc-stat"><b>'+totalDone+'</b><small>已刷题数</small></div>';
-        h+='<div class="uc-stat"><b>'+totalCorrect+'</b><small>答对题数</small></div>';
-        h+='<div class="uc-stat"><b>'+(totalDone>0?Math.round(totalCorrect/totalDone*100):0)+'%</b><small>正确率</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.favs+'</b><small>收藏题目</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.done+'</b><small>累计做题</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.correct+'</b><small>答对题数</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.rate+'%</b><small>正确率</small></div>';
         h+='</div>';
-        h+='<div style="margin-top:14px;font-size:13px;color:var(--muted);text-align:center">完整错题本请到 <a href="#/drill" style="color:var(--brand)">刷题</a> 页查看</div>';
+        h+='<div style="margin-top:14px;font-size:13px;color:var(--muted);text-align:center">收藏与错题的逐题列表在 <a href="#/drill" style="color:var(--brand)">刷题</a> 页查看</div>';
         body.innerHTML=h;
       }
     },
     stat:{
       title:'📊 学习统计',
-      sub:'按模块统计刷题情况',
+      sub:'累计做题、今日进度与 PK 战绩',
       render:function(u,body){ body=body||document.getElementById('ucBody');
-        var raw=localStorage.getItem('gk_practice_v1');
-        if(!raw){ body.innerHTML='<div class="uc-empty">还没刷过题</div>'; return; }
-        var st; try{ st=JSON.parse(raw); }catch(e){ st=null; }
-        if(!st){ body.innerHTML='<div class="uc-empty">数据损坏</div>'; return; }
-        var records=st.records||{};
-        var MOD={'changshi':'常识判断','yanyu':'言语理解','shuliang':'数量关系','panduan':'判断推理','zhaozi':'资料分析'};
-        var h='<div class="uc-list">';
-        Object.keys(MOD).forEach(function(k){
-          var rs=records[k]||[];
-          var done=rs.length;
-          var correct=rs.filter(function(r){ return r&&r.correct; }).length;
-          var pct=done>0?Math.round(correct/done*100):0;
-          h+='<div class="uc-item">';
-          h+='<div class="row"><span>模块</span><b>'+MOD[k]+'</b><span class="st">'+pct+'%</span></div>';
-          h+='<div class="t">已刷 '+done+' 题，答对 '+correct+' 题</div>';
-          h+='</div>';
-        });
+        var ps=readPractice();
+        if(!ps){ body.innerHTML='<div class="uc-empty">还没刷过题</div>'; return; }
+        var h='<div class="uc-grid">';
+        h+='<div class="uc-stat"><b>'+ps.done+'</b><small>累计做题</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.rate+'%</b><small>正确率</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.today+'</b><small>今日做题</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.exams+'</b><small>模考次数</small></div>';
+        h+='</div>';
+        h+='<div class="uc-list" style="margin-top:16px">';
+        h+='<div class="uc-item"><div class="row"><span>PK 战绩</span><b>'+ps.pkWin+' 胜 '+ps.pkLose+' 负</b></div></div>';
+        h+='<div class="uc-item"><div class="row"><span>待巩固错题</span><b>'+ps.wrong+' 题</b></div><div class="t">各模块掌握情况可在 <a href="#/drill" style="color:var(--brand)">刷题首页</a> 查看</div></div>';
         h+='</div>';
         body.innerHTML=h;
       }
     },
     wrong:{
       title:'📕 错题本',
-      sub:'按模块汇总做错的题目',
+      sub:'按刷题记录统计待巩固的题目',
       render:function(u,body){ body=body||document.getElementById('ucBody');
-        var raw=localStorage.getItem('gk_practice_v1');
-        var st=null; try{ st=JSON.parse(raw||'null'); }catch(e){}
-        if(!st){ body.innerHTML='<div class="uc-empty">还没刷过题<br>去 <a href="#/drill" style="color:var(--brand)">刷题</a> 页开始吧</div>'; return; }
-        var records=st.records||{};
-        var MOD={'changshi':'常识判断','yanyu':'言语理解','shuliang':'数量关系','panduan':'判断推理','zhaozi':'资料分析'};
-        var totalWrong=0, h='<div class="uc-list">';
-        Object.keys(MOD).forEach(function(k){
-          var rs=records[k]||[];
-          var wrong=rs.filter(function(r){ return r&&!r.correct; }).length;
-          totalWrong+=wrong;
-          var pct=rs.length?Math.round((rs.length-wrong)/rs.length*100):0;
-          h+='<div class="uc-item"><div class="row"><span>'+MOD[k]+'</span><b>'+wrong+' 题</b><span class="st">'+pct+'% 正确</span></div></div>';
-        });
+        var ps=readPractice();
+        if(!ps){ body.innerHTML='<div class="uc-empty">还没刷过题<br>去 <a href="#/drill" style="color:var(--brand)">刷题</a> 页开始吧</div>'; return; }
+        if(!ps.wrong){ body.innerHTML='<div class="uc-empty">太棒了，暂时没有错题 🎉</div>'; return; }
+        var h='<div class="uc-grid">';
+        h+='<div class="uc-stat"><b>'+ps.wrong+'</b><small>待巩固错题</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.done+'</b><small>累计做题</small></div>';
+        h+='<div class="uc-stat"><b>'+ps.rate+'%</b><small>正确率</small></div>';
         h+='</div>';
-        if(totalWrong===0){ body.innerHTML='<div class="uc-empty">太棒了，暂时没有错题 🎉</div>'; return; }
-        body.innerHTML=h+'<div style="margin-top:14px;font-size:13px;color:var(--muted);text-align:center">去 <a href="#/drill" style="color:var(--brand)">刷题页</a> 重做错题巩固</div>';
+        body.innerHTML=h+'<div style="margin-top:14px;font-size:13px;color:var(--muted);text-align:center">去 <a href="#/drill" style="color:var(--brand)">刷题页</a> 的错题本重做巩固</div>';
       }
     },
     settings:{
