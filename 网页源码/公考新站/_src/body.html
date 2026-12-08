@@ -1,0 +1,1168 @@
+</head>
+<body>
+
+<div id="loginGate">
+  <div class="lg-card">
+    <div class="lg-brand"><span class="dot">东</span><b>东方公考 · 杨林校区</b></div>
+    <h2 class="lg-title">先登记，再进站</h2>
+    <p class="lg-sub">本站只对滇池学院杨林校区在校同学开放。填一次就记住，下次打开不用再填。</p>
+
+    <div class="lg-field">
+      <label for="lgName">姓名</label>
+      <input id="lgName" type="text" maxlength="12" placeholder="真实姓名" autocomplete="off">
+    </div>
+    <div class="lg-field">
+      <label for="lgNo">学号</label>
+      <input id="lgNo" type="text" inputmode="numeric" maxlength="12" placeholder="如 20242122287" autocomplete="off">
+    </div>
+    <div class="lg-field">
+      <label for="lgPhone">手机号</label>
+      <input id="lgPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="off">
+    </div>
+    <div class="lg-field">
+      <label for="lgCollege">学院</label>
+      <select id="lgCollege"></select>
+    </div>
+    <div class="lg-field">
+      <label for="lgMajor">专业</label>
+      <select id="lgMajor"></select>
+      <input id="lgMajorOther" type="text" maxlength="20" placeholder="自己填专业名称" style="margin-top:8px;display:none">
+    </div>
+    <div class="lg-row">
+      <div class="lg-field">
+        <label for="lgGrade">年级</label>
+        <select id="lgGrade">
+          <option>2026 级</option><option>2025 级</option><option>2024 级</option><option>2023 级</option><option>2022 级</option>
+        </select>
+      </div>
+      <div class="lg-field">
+        <label for="lgClass">班级</label>
+        <select id="lgClass"></select>
+      </div>
+    </div>
+    <div class="lg-err" id="lgErr"></div>
+    <button class="lg-btn" type="button" id="lgGo">进入东方公考</button>
+    <p class="lg-foot">资料只用于校区联系与分班，不会公开。</p>
+  </div>
+</div>
+
+<header class="top">
+  <div class="container top-in">
+    <a class="brand" href="#/home">
+      <span class="brand-mark" aria-hidden="true">东</span>
+      <span>
+        <span class="brand-text">东方公考 · 杨林校区</span>
+        <span class="brand-sub">报名 · 刷题 · AI 诊断</span>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#/home" data-nav="home">首页</a>
+      <a href="#/gk" data-nav="gk">报名</a>
+      <a href="#/drill" data-nav="drill">刷题</a>
+      <a href="#/ai" data-nav="ai">AI 诊断</a>
+      <a href="#/about" data-nav="about">关于</a>
+    </nav>
+    <div class="top-cta">
+      <a class="btn btn-main btn-sm" href="#/gk"><span>我要报名</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="view on" id="v-home">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">ORIENTAL CIVIL SERVICE · YANGLIN CAMPUS</span>
+        <h1>先把名报了<br><em>再把题刷了</em></h1>
+        <p class="lead">东方公考杨林校区这一页就够用：报名表在站内填，班型、课表、老师在下面；报完名顺手点「刷题」，五大模块、模考、错题本都在里面，不用再装 App、也不用跳别的网站。</p>
+        <div class="hero-actions">
+          <a class="btn btn-main" href="#/gk"><span>填报名表</span></a>
+          <a class="btn btn-ghost" href="#/drill"><span>去刷题</span></a>
+        </div>
+      </div>
+      <aside class="seal-card">
+        <div class="seal-logo"><img src="assets/logo.png" alt="东方公考 点师成金" width="230" height="29" loading="lazy" decoding="async"></div>
+        <h3>滇院 · 杨林校区</h3>
+        <p>滇池学院杨林校区学生活动中心<br>东方公考办公室</p>
+        <div class="seal-stat">
+          <div><span>14</span><small>年本土办学</small></div>
+          <div><span>5</span><small>大刷题模块</small></div>
+          <div><span>50</span><small>道内置题库</small></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="entry">
+    <div class="container entry-grid">
+      <a class="card entry-card" href="#/gk">
+        <span class="tag">校内备考 · 免费试听</span>
+        <h3>东方公考报名</h3>
+        <p>姓名、手机号、方向、班型六项填完即提交，我们按你留的时间联系你确认试听。</p>
+        <div class="acts">
+          <span class="btn btn-main btn-sm"><span>去填报名表</span></span>
+          <span class="btn btn-ghost btn-sm"><span>看班型收费</span></span>
+        </div>
+      </a>
+      <a class="card entry-card" href="#/drill">
+        <span class="tag alt">随身练 · 免安装</span>
+        <h3>公考随身练 · 刷题</h3>
+        <p>行测五大模块专项、30 题全真模考、错题本与收藏、学习统计，还有 1v1 对战与 AI 陪练。</p>
+        <div class="acts">
+          <span class="btn btn-dark btn-sm"><span>开始刷题</span></span>
+          <span class="btn btn-ghost btn-sm"><span>模拟考试</span></span>
+        </div>
+      </a>
+      <a class="card entry-card" href="#/ai">
+        <span class="tag" style="background:#e9f0e6;color:#31563f">AI 诊断 · 本机运行</span>
+        <h3>AI 学习诊断</h3>
+        <p>五个模块的正确率填进去，按提分空间排一条两周计划；题干照片先查清不清楚；报考条件提前筛一遍。</p>
+        <div class="acts">
+          <span class="btn btn-dark btn-sm"><span>去做诊断</span></span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">WHAT YOU GET</span><h2>报名与刷题，一条路走完</h2></div>
+        <p>两件事都在这个站里，顶部导航或首页卡片直接切换，不跳外站。</p>
+      </div>
+      <div class="grid3">
+        <div class="feature"><span class="idx">01 / 报名</span><h4>站内填表</h4><p>姓名、手机、学校年级、考试方向、班型、联系时间，六项提交即可。</p></div>
+        <div class="feature"><span class="idx">02 / 报名</span><h4>班型摆在明面</h4><p>七档长期班+冲刺价的覆盖范围、有效期、收费、赠课一次看全。</p></div>
+        <div class="feature"><span class="idx">03 / 报名</span><h4>校内授课</h4><p>真也课堂在教学楼内，晚课加周末，不用往返市区。</p></div>
+        <div class="feature"><span class="idx">04 / 刷题</span><h4>五大模块</h4><p>常识、言语、数量、判断、资料，每块 10 题，按模块刷薄弱项。</p></div>
+        <div class="feature"><span class="idx">05 / 刷题</span><h4>模考与错题本</h4><p>30 题全真模考计时判定，错题自动入库，可重刷、可收藏。</p></div>
+        <div class="feature"><span class="idx">06 / 刷题</span><h4>对战与 AI 陪练</h4><p>同局两台设备输房间号 1v1；没对手就用 AI 陪练单机开打。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="card" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between">
+        <div>
+          <h3 style="margin:0 0 10px;font-size:18px">咨询与报名联系</h3>
+          <div class="contacts" id="homeContacts"></div>
+          <p class="mini" style="margin:10px 0 0">地址：滇池学院杨林校区学生活动中心东方公考办公室</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-main btn-sm" href="#/gk"><span>填报名表</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main class="view" id="v-drill">
+  <div class="drill-top">
+    <div class="container drill-bar">
+      <div>
+        <h2>公考随身练</h2>
+        <p class="mini">行测五大模块 · 30 题模考 · 错题本 · AI 陪练</p>
+      </div>
+      <div class="drill-tools">
+        <button class="btn btn-ghost btn-sm" type="button" id="zoomOut" aria-label="缩小">A−</button>
+        <span class="zoom-val" id="zoomVal">100%</span>
+        <button class="btn btn-ghost btn-sm" type="button" id="zoomIn" aria-label="放大">A+</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="zoomReset">还原</button>
+        <a class="btn btn-main btn-sm" href="#/gk"><span>我要报名</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="drill-stage" id="drillStage">
+    <div class="drill-holder" id="drillHolder">
+      <iframe id="drillFrame" title="公考随身练 · 刷题"></iframe>
+    </div>
+  </div>
+</main>
+
+<main class="view" id="v-gk">
+  <section class="section tight">
+    <div class="container">
+      <div class="gk-head">
+        <span class="eyebrow">ENROLL · YANGLIN CAMPUS</span>
+        <h2>东方公考 · 杨林校区报名</h2>
+        <p>十四年本土办学，32 人教职团队、12 名专职教师。2028 年度长期班与校内冲刺班均在招，填完这张表，我们按顺序联系你确认试听时间。</p>
+        <div class="gk-points">
+          <span>校内教学楼授课 · 零通勤</span>
+          <span>公益免费试听</span>
+          <span>到校领真题集与考点手册</span>
+          <span>大三 / 大四专属优惠价</span>
+        </div>
+      </div>
+
+      <div class="enroll-wrap">
+        <div class="form-card">
+          <h3>报名 / 试听登记</h3>
+          <p class="hint">带 <b style="color:var(--brand)">*</b> 的为必填，手机号仅用于预约确认。</p>
+          <form id="gkForm" novalidate>
+            <div class="f-grid">
+              <div class="f-field">
+                <label for="f-name">姓名 <b>*</b></label>
+                <input id="f-name" type="text" placeholder="真实姓名" autocomplete="name">
+              </div>
+              <div class="f-field">
+                <label for="f-phone">手机号 <b>*</b></label>
+                <input id="f-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">
+              </div>
+              <div class="f-field">
+                <label for="f-school">学校 / 年级</label>
+                <input id="f-school" type="text" placeholder="如 滇池学院 2024 级">
+              </div>
+              <div class="f-field">
+                <label for="f-dir">考试方向</label>
+                <select id="f-dir">
+                  <option>2028 国考</option>
+                  <option>2028 云南省考</option>
+                  <option>事业单位联考</option>
+                  <option>考研 / 考公一起准备</option>
+                  <option>还没定，想先咨询</option>
+                </select>
+              </div>
+              <div class="f-field">
+                <label for="f-class">意向班型</label>
+                <select id="f-class">
+                  <option>全年规划班（一）¥19,800</option>
+                  <option>全年规划班（二）¥12,800</option>
+                  <option>国省事笔试全程班 ¥13,800</option>
+                  <option>校内冲刺专项班</option>
+                  <option>单科班（国考 / 省考 / 事业）</option>
+                  <option>还没定</option>
+                </select>
+              </div>
+              <div class="f-field">
+                <label for="f-time">方便的联系时间</label>
+                <select id="f-time">
+                  <option>白天（9:00–12:00）</option>
+                  <option>下午（14:30–17:30）</option>
+                  <option>晚上（19:00–22:00）</option>
+                  <option>随时都可以</option>
+                </select>
+              </div>
+              <div class="f-field full">
+                <label for="f-note">备注</label>
+                <textarea id="f-note" placeholder="想试听的科目、现在的备考进度、其他想说的"></textarea>
+                <div class="err" id="errBox"></div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-main" type="submit"><span>提交报名</span></button>
+              <button class="btn btn-ghost" type="button" onclick="copyWx('kccydk','康耳总')"><span>加康老师微信</span></button>
+              <a class="btn btn-ghost" href="tel:18987857175"><span>打电话</span></a>
+            </div>
+          </form>
+          <div class="success" id="okBox">
+            <h4>报名信息已记下</h4>
+            <p>姓名：<b id="okName">—</b>　方向：<b id="okDir">—</b>　班型：<b id="okClass">—</b></p>
+            <p>下一步：加下面任意一位老师的微信，备注「姓名 + 班型」；我们按你留的时间联系你确认试听。</p>
+            <div class="contacts" id="okContacts" style="margin-bottom:12px"></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <a class="btn btn-ghost btn-sm" href="tel:18987857175"><span>拨打电话</span></a>
+              <a class="btn btn-ghost btn-sm" href="#/drill"><span>先去刷题</span></a>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="resetForm()"><span>再填一份</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-col">
+          <div class="side-card">
+            <h4>校区与联系</h4>
+            <div class="kline"><span>校区</span><b>滇池学院杨林校区<br>学生活动中心东方公考办公室</b></div>
+            <div class="kline"><span>上课</span><b>真也课堂（真也堂）<br>杨林校区教学楼内</b></div>
+            <h4 style="margin:14px 0 8px;font-size:15px">咨询老师</h4>
+            <div class="contacts" id="gkContacts"></div>
+          </div>
+          <div class="side-card">
+            <h4>报名后会发生什么</h4>
+            <p class="mini" style="margin:0">1. 按你留的时间电话或微信联系；<br>2. 约一次免费试听，到校参加；<br>3. 试听后领真题集与考点手册；<br>4. 满意再选班型、办报名。</p>
+          </div>
+          <div class="side-card">
+            <h4>名额提示</h4>
+            <p class="mini" style="margin:0">校内冲刺班按报名顺序安排座位：前 10 名 ¥980、第 11 至 20 名 ¥1,980、第 21 至 30 名 ¥2,980。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight" id="courses">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">COURSE SYSTEM</span><h2>课程体系与收费</h2></div>
+        <p>纸质课程简章口径，班型与优惠以校区现场为准。</p>
+      </div>
+      <div class="tbl-wrap">
+        <table class="price-table">
+          <colgroup><col style="width:17%"><col style="width:25%"><col style="width:19%"><col style="width:10%"><col style="width:29%"></colgroup>
+          <thead><tr><th>班型</th><th>覆盖内容</th><th>有效期</th><th>收费</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td data-label="班型"><b>全年规划班（一）</b></td><td data-label="覆盖内容">国考 + 省考 + 事业单位（含笔试、面试）</td><td data-label="有效期">报名之日起一年内有效</td><td data-label="收费" class="price">¥19,800</td><td data-label="说明">赠三支一扶笔试面试、军队文职等面试；考上无需补交任何费用</td></tr>
+            <tr><td data-label="班型"><b>全年规划班（二）</b></td><td data-label="覆盖内容">国考 + 省考 + 事业单位（含笔试、面试）</td><td data-label="有效期">报名之日起一年内有效</td><td data-label="收费" class="price">¥12,800</td><td data-label="说明">赠三支一扶笔试面试等；考上后按协议补交后续费用</td></tr>
+            <tr><td data-label="班型"><b>国省事笔试全程班</b></td><td data-label="覆盖内容">国考 + 省考 + 事业单位（仅笔试）</td><td data-label="有效期">培训至事业单位笔试结束</td><td data-label="收费" class="price">¥13,800</td><td data-label="说明">赠三支一扶笔试</td></tr>
+            <tr><td data-label="班型"><b>国考笔试班</b></td><td data-label="覆盖内容">国考笔试</td><td data-label="有效期">培训至国考笔试结束</td><td data-label="收费" class="price">¥9,800</td><td data-label="说明">提供一对一岗位报考指导</td></tr>
+            <tr><td data-label="班型"><b>省考笔试班</b></td><td data-label="覆盖内容">省考笔试</td><td data-label="有效期">培训至省考笔试结束</td><td data-label="收费" class="price">¥8,800</td><td data-label="说明">提供一对一岗位报考指导</td></tr>
+            <tr><td data-label="班型"><b>事业单位笔试班</b></td><td data-label="覆盖内容">事业单位联考 A/B/C/D/E 分类</td><td data-label="有效期">培训至事业单位笔试结束</td><td data-label="收费" class="price">¥6,800</td><td data-label="说明">提供一对一岗位报考指导</td></tr>
+            <tr><td data-label="班型"><b>考研 / 考公一体规划班</b></td><td data-label="覆盖内容">考研（笔试+复试）、考公（笔试+面试）</td><td data-label="有效期">详见协议</td><td data-label="收费" class="price">¥29,800</td><td data-label="说明">点金考研、东方公考联合培养</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h4 style="margin:0 0 12px;font-size:16px">怎么选班</h4>
+        <div class="grid2" style="gap:10px 26px">
+          <p class="mini" style="margin:0">· <b style="color:var(--ink)">时间紧、目标明确</b>：先看国考／省考单班，按科目补短板。</p>
+          <p class="mini" style="margin:0">· <b style="color:var(--ink)">多个方向都想试</b>：全年规划班，笔面一体，一年内有效。</p>
+          <p class="mini" style="margin:0">· <b style="color:var(--ink)">人在杨林、不想通勤</b>：校内冲刺班，晚课加周末。</p>
+          <p class="mini" style="margin:0">· <b style="color:var(--ink)">拿不准</b>：先免费试听一节课，听完再决定报不报。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight" id="campus">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">ON CAMPUS</span><h2>真也课堂 · 校内班</h2></div>
+        <p>教学楼内上课，省下往返市区通勤；本期班已于 11 月 27 日结课，新班次待定。</p>
+      </div>
+      <div class="campus-bonus">
+        <div class="feature"><h4>校内授课</h4><p>教学楼内上课，每天省下约 2 小时通勤。</p></div>
+        <div class="feature"><h4>专属优惠</h4><p>本校在校生专享价，团报另有折扣。</p></div>
+        <div class="feature"><h4>弹性安排</h4><p>工作日晚间加周末白天，不占正常上课时间。</p></div>
+        <div class="feature"><h4>同学社群</h4><p>同校同学一起备考，互相督促。</p></div>
+        <div class="feature"><h4>现场领资料</h4><p>报名后到校领真题集与考点手册。</p></div>
+        <div class="feature"><h4>课后刷题</h4><p>课听完直接在本站「刷题」里练，不用另找题库。</p></div>
+    </div>
+  </section>
+
+  <section class="section tight" id="teachers">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">TEACHERS</span><h2>杨林校区在校授课老师</h2></div>
+        <p>海报即老师本人，课时安排以校区通知为准。</p>
+      </div>
+      <div class="grid4">
+        <article class="teacher"><img src="assets/t_yao.jpg" alt="姚正琴老师" width="752" height="1013" loading="lazy" decoding="async"><div class="meta"><h4>姚正琴</h4><p>申论 · 面试</p></div></article>
+        <article class="teacher"><img src="assets/t_li.jpg" alt="李潜阳老师" width="752" height="1013" loading="lazy" decoding="async"><div class="meta"><h4>李潜阳</h4><p>判断推理 · 言语理解</p></div></article>
+        <article class="teacher"><img src="assets/t_yang.jpg" alt="杨川老师" width="752" height="1013" loading="lazy" decoding="async"><div class="meta"><h4>杨川</h4><p>行测全科 · 快速提分</p></div></article>
+        <article class="teacher"><img src="assets/t_lu.jpg" alt="鲁健勇老师" width="752" height="1013" loading="lazy" decoding="async"><div class="meta"><h4>鲁健勇</h4><p>数量关系 · 资料分析</p></div></article>
+      </div>
+      <p class="mini" style="margin-top:14px">机构另有鲁必胜、吴豪爽、刘晓峰、余外芬等名师，覆盖笔试全科、申论写作、英语与综合能力等方向。</p>
+    </div>
+  </section>
+</main>
+
+<main class="view" id="v-about">
+  <section class="section">
+    <div class="container">
+      <div class="sec-head"><div><span class="eyebrow">ABOUT</span><h2>关于本站</h2></div><p>东方公考杨林校区的报名与刷题页。</p></div>
+      <div class="about-split">
+        <div class="card">
+          <h4 style="margin:0 0 8px;font-size:17px">报名子页</h4>
+          <p class="mini" style="margin:0">站内报名表、七档课程收费、校内班介绍、四位在校老师与联系电话。</p>
+        </div>
+        <div class="card">
+          <h4 style="margin:0 0 8px;font-size:17px">刷题子页</h4>
+          <p class="mini" style="margin:0">行测五大模块专项、30 题模考、错题本、收藏、学习统计、1v1 对战与 AI 陪练，内置 50 道题。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<main class="view" id="v-ai">
+  <section class="section tight">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">AI DIAGNOSIS</span><h2>AI 学习诊断</h2></div>
+        <p>把五个模块的正确率填进去，给你排一条接下来两周的练习顺序；拍一张题干照片，先判断拍没拍清楚；报考条件也能提前筛一遍。</p>
+      </div>
+      <div class="ai-grid">
+        <div class="ai-card">
+          <h3>薄弱模块诊断</h3>
+          <p class="mini">按“提分空间 =（1 − 正确率）× 模块分值占比”排序，而不是只看正确率最低的那个。</p>
+          <div id="diagRows"></div>
+          <div class="ai-acts"><button class="btn btn-main btn-sm" type="button" id="diagBtn"><span>生成诊断</span></button>
+            <span class="mini">正确率按最近 30 题估</span></div>
+          <div class="ai-out empty" id="diagOut">等待输入…</div>
+        </div>
+
+        <div class="ai-card">
+          <h3>题干照片检查</h3>
+          <p class="mini">读分辨率、亮度和长宽比，提前发现糊、暗、斜的问题，省得拍十张才有一张能看。</p>
+          <div class="ai-field"><span>选择题目照片</span>
+            <label class="btn btn-ghost btn-sm" style="align-self:flex-start;cursor:pointer">选择图片
+              <input id="aiPhoto" type="file" accept="image/*" style="display:none">
+            </label>
+          </div>
+          <div class="ai-acts"><button class="btn btn-main btn-sm" type="button" id="photoBtn"><span>开始检查</span></button></div>
+          <div class="ai-thumb" id="aiThumb">未选择图片</div>
+          <div class="ai-out empty" id="photoOut">等待输入…</div>
+        </div>
+
+        <div class="ai-card">
+          <h3>讲题骨架</h3>
+          <p class="mini">选模块、填一句题干大意，生成一份能照着讲的步骤，自己先顺一遍再上台。</p>
+          <div class="ai-field"><span>模块</span>
+            <select id="teachMod">
+              <option>常识判断</option><option>言语理解</option><option selected>数量关系</option>
+              <option>判断推理</option><option>资料分析</option>
+            </select>
+          </div>
+          <div class="ai-field"><span>题干大意</span>
+            <input id="teachQ" placeholder="例：甲乙合作完成一项工程，甲单独做 12 天完工">
+          </div>
+          <div class="ai-acts"><button class="btn btn-main btn-sm" type="button" id="teachBtn"><span>生成骨架</span></button></div>
+          <div class="ai-out empty" id="teachOut">等待输入…</div>
+        </div>
+
+        <div class="ai-card">
+          <h3>报考条件速配</h3>
+          <p class="mini">先看能报什么，再决定报哪个班，避免课买了岗位却报不了。</p>
+          <div class="ai-field"><span>学历与年级</span>
+            <select id="mEdu"><option>本科在读（大三）</option><option>本科应届（大四）</option><option>专科在读或应届</option></select>
+          </div>
+          <div class="ai-field"><span>专业方向</span>
+            <select id="mMajor"><option>不限专业</option><option>法学类</option><option>财会类</option><option>计算机类</option><option>文学类</option></select>
+          </div>
+          <div class="ai-acts"><button class="btn btn-main btn-sm" type="button" id="matchBtn"><span>看看能报什么</span></button></div>
+          <div class="ai-out empty" id="matchOut">等待输入…</div>
+        </div>
+      </div>
+
+      <div class="ai-tblwrap">
+        <table class="ai-table">
+          <thead><tr><th>页面功能</th><th>技术做法</th><th>对应章节</th></tr></thead>
+          <tbody>
+            <tr><td>薄弱模块诊断</td><td>正确率 × 分值占比算提分空间，排序后给出练习计划</td><td>第 3 章 3.5 特征工程、3.7 模型评估；第 4 章 4.2 监督学习</td></tr>
+            <tr><td>题干照片检查</td><td>Canvas 采样，统计分辨率、平均亮度与长宽比，按阈值判定</td><td>第 7 章 计算机视觉（7.2 传统方法）</td></tr>
+            <tr><td>讲题骨架</td><td>按题型给模板，关键词抽取后填进步骤</td><td>第 6 章 6.3 自然语言处理相关技术</td></tr>
+            <tr><td>报考条件速配</td><td>学历、专业、身份三维规则匹配</td><td>第 4 章 4.1 机器学习定义与分类；第 8 章 8.5 智能体</td></tr>
+            <tr><td>题库与刷题</td><td>50 道题按模块分组，记录正确率与耗时</td><td>第 3 章 3.3–3.4 数据准备与处理</td></tr>
+            <tr><td>整体上线</td><td>单文件部署，电脑端等比放大，手机端满宽</td><td>第 3 章 3.9 模型部署</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="ai-note">这套诊断跑在浏览器本地，规则和阈值都是可见的：想改权重、改题量、改判定条件，直接改代码里的数就行，不用等模型重新训练。</p>
+    </div>
+  </section>
+</main>
+
+
+<main class="view" id="v-admin">
+  <section class="section tight">
+    <div class="container">
+      <div class="adm-wrap">
+        <div id="admGate" class="adm-gate">
+          <span class="eyebrow">ADMIN</span>
+          <h3>报名后台</h3>
+          <p>这里是东方公考杨林校区的报名记录管理页，仅限工作人员使用。请输入口令后查看。</p>
+          <label for="admPwd">访问口令</label>
+          <input id="admPwd" type="password" inputmode="numeric" autocomplete="off" placeholder="请输入口令">
+          <div class="adm-err" id="admErr"></div>
+          <button class="btn btn-main btn-sm" type="button" id="admEnter" style="width:100%;margin-top:6px"><span>进入后台</span></button>
+        </div>
+
+        <div id="admPanel" class="adm-panel" style="display:none">
+          <div class="adm-bar">
+            <h3>报名记录 <span class="adm-mode" id="admMode">读取本机缓存</span></h3>
+            <button class="btn btn-ghost btn-sm" type="button" id="admExport"><span>导出 CSV</span></button>
+            <button class="btn btn-ghost btn-sm" type="button" id="admClear"><span>清空记录</span></button>
+            <button class="btn btn-ghost btn-sm" type="button" id="admExit"><span>退出</span></button>
+          </div>
+          <div class="adm-stats">
+            <div class="adm-stat"><b id="admTotal">0</b><small>报名总数</small></div>
+            <div class="adm-stat"><b id="admToday">0</b><small>今日新增</small></div>
+            <div class="adm-stat"><b id="admDir">—</b><small>最多方向</small></div>
+          </div>
+          <div class="adm-scroll">
+            <table class="adm-tbl">
+              <thead><tr><th>姓名</th><th>手机号</th><th>学校 / 年级</th><th>方向</th><th>班型</th><th>联系时间</th><th>备注</th><th>状态</th><th>提交时间</th></tr></thead>
+              <tbody id="admBody"></tbody>
+            </table>
+          </div>
+          <div id="admEmpty" class="adm-empty" style="display:none">还没有报名记录。前端每提交一份，这里就会出现一条。</div>
+          <div id="admUsers" style="display:none;margin-top:26px">
+            <div class="adm-bar">
+              <h3>登录同学 <span class="adm-mode" id="admUserCount">0 人</span></h3>
+              <button class="btn btn-ghost btn-sm" type="button" id="admUserExport"><span>导出名单</span></button>
+            </div>
+            <div class="adm-scroll">
+              <table class="adm-tbl">
+                <thead><tr><th>姓名</th><th>学号</th><th>手机号</th><th>学院</th><th>专业</th><th>年级 / 班级</th><th>首次进入</th><th>最近进入</th></tr></thead>
+                <tbody id="admUserBody"></tbody>
+              </table>
+            </div>
+            <p class="adm-tip">只统计接了后端时登录过的同学，按学号去重，同一个学号多次进入只累加次数。</p>
+          </div>
+          <p class="adm-tip" id="admTip">记录保存在提交者那一台设备的浏览器里，换设备看不到别人的记录；接上后端服务后改为存在服务器上。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <h5>东方公考 · 杨林校区</h5>
+        <p class="mini" style="margin:0;max-width:340px">滇池学院杨林校区学生活动中心东方公考办公室。报名填在这里，刷题练在这里。</p>
+      </div>
+      <div>
+        <h5>站内导航</h5>
+        <a href="#/gk">报名登记</a>
+        <a href="#/gk">班型与收费</a>
+        <a href="#/drill">刷题练习</a>
+        <a href="#/ai">AI 学习诊断</a>
+        <a href="#/gk">校内班</a>
+      </div>
+      <div>
+        <h5>联系方式</h5>
+        <div class="contacts" id="footContacts"></div>
+        <a href="#/about">关于本页</a>
+      </div>
+    </div>
+    <div class="foot-note">
+      <span>© <span id="yr">2026</span> 东方公考 · 杨林校区报名与刷题页</span>
+      <span class="who" id="whoBox" style="display:none"></span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* __DRILL_SRC__ */
+(function(){
+  document.getElementById('yr').textContent=new Date().getFullYear();
+  var views={home:'v-home',gk:'v-gk',drill:'v-drill',ai:'v-ai',about:'v-about',admin:'v-admin'};
+  var drillLoaded=false;
+  var drillZoom=1, DRILL_W=480, DRILL_H=800;
+  try{ var z=parseFloat(localStorage.getItem('dy_drill_zoom')); if(z>0) drillZoom=z; }catch(e){}
+
+  function fitDrill(){
+    var stage=document.getElementById('drillStage');
+    if(!stage || !document.getElementById('v-drill').classList.contains('on')) return;
+    var holder=document.getElementById('drillHolder');
+    var frame=document.getElementById('drillFrame');
+    var cw=stage.clientWidth || stage.getBoundingClientRect().width;
+    var h=Math.max(420, window.innerHeight - stage.getBoundingClientRect().top);
+    stage.style.height=h+'px';
+    if(cw < DRILL_W+8){
+      holder.style.width='100%';
+      holder.style.height=h+'px';
+      holder.style.margin='0';
+      frame.style.width='100%';
+      frame.style.height='100%';
+      frame.style.transform='none';
+    }else{
+      var base=Math.min(1.8, cw/DRILL_W);
+      var k=Math.min(2.6, base*drillZoom);
+      var w=DRILL_W*k, HH=DRILL_H*k;
+      holder.style.width=w+'px';
+      holder.style.height=HH+'px';
+      holder.style.margin=(w>=cw-2)?'0':'0 auto';
+      frame.style.width=DRILL_W+'px';
+      frame.style.height=DRILL_H+'px';
+      frame.style.transformOrigin='top left';
+      frame.style.transform='scale('+k+')';
+    }
+    var zv=document.getElementById('zoomVal');
+    if(zv) zv.textContent=Math.round(drillZoom*100)+'%';
+  }
+  window.fitDrill=fitDrill;
+
+  function setZoom(v){
+    drillZoom=Math.min(1.8,Math.max(0.8,v));
+    try{ localStorage.setItem('dy_drill_zoom',drillZoom); }catch(e){}
+    fitDrill();
+  }
+  window.addEventListener('resize',function(){ setTimeout(fitDrill,120); });
+
+  function route(){
+    var key=(location.hash.replace(/^#\/?/,'')||'home').split('?')[0];
+    if(!views[key]) key='home';
+    Object.keys(views).forEach(function(k){
+      document.getElementById(views[k]).classList.toggle('on',k===key);
+    });
+    document.querySelectorAll('[data-nav]').forEach(function(a){
+      a.classList.toggle('on',a.getAttribute('data-nav')===key);
+    });
+    if(key==='drill' && !drillLoaded){
+      var fr=document.getElementById('drillFrame');
+      if(window.GK_API){ fr.src='drill.html'; }
+      else if(window.DRILL_SRC){ fr.srcdoc=window.DRILL_SRC; }
+      drillLoaded=true;
+      setTimeout(fitDrill,260);
+    }
+    window.scrollTo(0,0);
+    fitDrill();
+    setTimeout(fitDrill,80);
+  }
+  window.addEventListener('hashchange',route);
+  route();
+
+  var toTop=document.getElementById('toTop');
+  window.addEventListener('scroll',function(){ toTop.classList.toggle('on',window.scrollY>420); },{passive:true});
+  toTop.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+
+  var toastTimer=null;
+  function toast(msg){
+    var el=document.getElementById('toast');
+    el.textContent=msg; el.classList.add('on');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('on'); },2200);
+  }
+  window.toast=toast;
+
+  var CONTACTS=[
+    {n:'康耳总',tel:'18987857175',wx:'kccydk'},
+    {n:'钱不飞',tel:'18388566649',wx:'wxid_659yorut6elg22'},
+    {n:'吴民土',tel:'15288616575',wx:'ABC262758922'}
+  ];
+  (function renderContacts(){
+    var html=CONTACTS.map(function(c){
+      return '<div class="contact-row"><b>'+c.n+'</b>'+
+             '<a href="tel:'+c.tel+'">'+c.tel+'</a>'+
+             '<button type="button" onclick="copyWx(\''+c.wx+'\',\''+c.n+'\')">微信 '+c.wx+'</button></div>';
+    }).join('');
+    ['homeContacts','gkContacts','okContacts','footContacts'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) el.innerHTML=html;
+    });
+  })();
+
+  window.copyWx=function(wx,who){
+    var txt=wx||'kccydk';
+    function done(){ toast('已复制'+(who?who+'的':'')+'微信：'+txt); }
+    function fallback(){
+      var t=document.createElement('textarea'); t.value=txt; t.style.position='fixed'; t.style.opacity='0';
+      document.body.appendChild(t); t.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ toast('请手动添加微信：'+txt); }
+      document.body.removeChild(t);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,function(){ fallback(); });
+    }else{ fallback(); }
+  };
+
+  document.getElementById('zoomIn').addEventListener('click',function(){ setZoom(+(drillZoom+0.15).toFixed(2)); });
+  document.getElementById('zoomOut').addEventListener('click',function(){ setZoom(+(drillZoom-0.15).toFixed(2)); });
+  document.getElementById('zoomReset').addEventListener('click',function(){ setZoom(1); });
+
+  var form=document.getElementById('gkForm');
+  var okBox=document.getElementById('okBox');
+  var errBox=document.getElementById('errBox');
+  var STORE='dy_gk_signups';
+  var $=function(id){ return document.getElementById(id); };
+
+  function readStore(){
+    try{ return JSON.parse(localStorage.getItem(STORE)||'[]'); }catch(e){ return []; }
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('f-name').value.trim();
+    var phone=$('f-phone').value.replace(/\s/g,'');
+    errBox.textContent='';
+    if(!name){ errBox.textContent='请填写姓名'; $('f-name').focus(); return; }
+    if(!/^1[3-9]\d{9}$/.test(phone)){ errBox.textContent='手机号格式不对，请填 11 位号码'; $('f-phone').focus(); return; }
+
+    var rec={
+      name:name, phone:phone,
+      school:$('f-school').value.trim(),
+      direction:$('f-dir').value,
+      classType:$('f-class').value,
+      contactTime:$('f-time').value,
+      note:$('f-note').value.trim(),
+      time:new Date().toISOString()
+    };
+    var list=readStore(); list.unshift(rec);
+    try{ localStorage.setItem(STORE,JSON.stringify(list)); }catch(e){}
+
+    function done(fromServer){
+      $('okName').textContent=rec.name;
+      $('okDir').textContent=rec.direction;
+      $('okClass').textContent=rec.classType;
+      form.style.display='none';
+      okBox.classList.add('on');
+      okBox.scrollIntoView({behavior:'smooth',block:'center'});
+      toast(fromServer?'提交成功，已记入校区报名库':'提交成功，记录已保存在本机');
+    }
+
+    if(window.GK_API){
+      var btn=form.querySelector('button[type=submit]');
+      if(btn) btn.disabled=true;
+      fetch('api/registration/submit',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:rec.name,phone:rec.phone,schoolGrade:rec.school,
+          examDirection:rec.direction,classType:rec.classType,contactTime:rec.contactTime,
+          remark:rec.note})
+      }).then(function(r){ return r.json(); }).then(function(d){
+        if(btn) btn.disabled=false;
+        if(d&&d.success){ done(true); }
+        else { errBox.textContent=(d&&d.message)||'提交失败，请稍后再试'; }
+      }).catch(function(){
+        if(btn) btn.disabled=false;
+        done(false);
+      });
+    }else{
+      done(false);
+    }
+  });
+
+  window.resetForm=function(){
+    form.reset();
+    errBox.textContent='';
+    okBox.classList.remove('on');
+    form.style.display='';
+    $('f-name').focus();
+  };
+})();
+</script>
+<script>
+(function(){
+  var MODS=[['常识判断',20],['言语理解',25],['数量关系',15],['判断推理',25],['资料分析',15]];
+  var DEF=[62,74,45,80,58];
+  function $(id){return document.getElementById(id)}
+
+  var rows=$('diagRows');
+  rows.innerHTML=MODS.map(function(m,i){
+    return '<div class="ai-row"><span class="n">'+m[0]+'</span>'+
+      '<input type="range" min="0" max="100" step="1" value="'+DEF[i]+'" data-i="'+i+'">'+
+      '<b data-v="'+i+'">'+DEF[i]+'%</b></div>';
+  }).join('');
+  rows.querySelectorAll('input[type=range]').forEach(function(r){
+    r.addEventListener('input',function(){
+      rows.querySelector('[data-v="'+r.dataset.i+'"]').textContent=r.value+'%';
+    });
+  });
+
+  function readAcc(){
+    return Array.from(rows.querySelectorAll('input[type=range]')).map(function(r){return +r.value});
+  }
+
+  $('diagBtn').onclick=function(){
+    var acc=readAcc();
+    var total=0, spaces=[];
+    MODS.forEach(function(m,i){
+      var w=m[1]/100;
+      total+=acc[i]*w;
+      spaces.push({name:m[0],acc:acc[i],w:w,gap:(100-acc[i])*w});
+    });
+    spaces.sort(function(a,b){return b.gap-a.gap});
+    var out=[];
+    out.push('加权得分：'+total.toFixed(1)+' / 100（按五大模块分值占比加权）');
+    out.push('');
+    out.push('提分空间排序：');
+    spaces.forEach(function(s,i){
+      out.push('  '+(i+1)+'. '+s.name+'　正确率 '+s.acc+'%　空间 '+s.gap.toFixed(1));
+    });
+    var top2=spaces.slice(0,2);
+    out.push('');
+    out.push('两周安排：');
+    out.push('  第 1–4 天：'+top2[0].name+' 每天 20 题，先看考点再刷');
+    out.push('  第 5–8 天：'+top2[1].name+' 每天 20 题，穿插 '+spaces[2].name+' 10 题');
+    out.push('  第 9–12 天：五个模块轮换，每天 30 题，限时 25 分钟');
+    out.push('  第 13–14 天：30 题模考两次，重点看错题本里重复错的考点');
+    if(acc.some(function(a){return a<50})){
+      out.push('');
+      out.push('提醒：低于 50% 的模块先别刷套题，回去把该模块的题型分类过一遍，错在方法上刷一百题也没用。');
+    }
+    $('diagOut').classList.remove('empty');
+    $('diagOut').textContent=out.join('\n');
+  };
+
+  function readImg(file,cb){
+    var img=new Image(), fr=new FileReader();
+    fr.onload=function(){ img.onload=function(){cb(img)}; img.src=fr.result; };
+    fr.readAsDataURL(file);
+  }
+
+  function check(img){
+    var sc=Math.min(1,160/img.width), w=Math.floor(img.width*sc), h=Math.floor(img.height*sc);
+    var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+    var ctx=cv.getContext('2d'); ctx.drawImage(img,0,0,w,h);
+    var d=ctx.getImageData(0,0,w,h).data, sum=0, low=0, n=w*h;
+    for(var i=0;i<d.length;i+=4){
+      var L=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+      sum+=L; if(L<45) low++;
+    }
+    var lum=sum/n, ratio=img.width/img.height, bad=[];
+    if(Math.max(img.width,img.height)<900) bad.push('分辨率偏低，题干小字会糊');
+    if(lum<65) bad.push('整体偏暗，建议开灯或开闪光灯重拍');
+    if(lum>205) bad.push('过曝，纸张反光会吃掉字');
+    if(low/n>0.28) bad.push('暗部占比偏高，阴影里可能有字看不清');
+    if(ratio<0.55||ratio>1.95) bad.push('长宽比不合适，只拍题干那一段更好');
+    return {w:img.width,h:img.height,lum:Math.round(lum),bad:bad};
+  }
+
+  $('photoBtn').onclick=function(){
+    var f=$('aiPhoto').files[0];
+    if(!f){ if(window.toast) toast('先选一张题目照片'); return; }
+    readImg(f,function(img){
+      $('aiThumb').innerHTML='';
+      var el=document.createElement('img'); el.src=img.src; $('aiThumb').appendChild(el);
+      var r=check(img);
+      var out=['尺寸：'+r.w+'×'+r.h+'　长宽比 '+(r.w/r.h).toFixed(2),
+        '平均亮度：'+r.lum+' / 255',
+        '结论：'+(r.bad.length? '建议重拍' : '可以识别，直接上传')];
+      if(r.bad.length) out.push('问题：'+r.bad.join('；'));
+      else out.push('提示：保持题干水平、四周留白，识别更稳。');
+      $('photoOut').classList.remove('empty');
+      $('photoOut').textContent=out.join('\n');
+    });
+  };
+
+  var TPL={
+    '常识判断':['圈出题干问的主体和限定词（时间、地点、主体身份）','把绝对化表述（一定、全部、都）先划掉','用教材里的常识锚点定位，例如法律常识看效力层级','回读设问，确认问的是"正确的是"还是"错误的是"'],
+    '言语理解':['找主题词和关联词（但是、因此、换言之）','切分段意，判断是总分、并列还是转折','对比选项，先排偷换概念和范围扩大的','剩两个纠结时，选表述更稳、更贴原文的那个'],
+    '数量关系':['先判题型：工程、行程、利润、排列组合、容斥','设未知数或直接赋值，优先赋总量为公倍数','列式后先看能不能估算，别硬算','代回原题干验一遍单位和边界'],
+    '判断推理':['先定题型：图形、定义、类比、逻辑','图形题按位置、样式、数量、属性顺序排查','逻辑题找论据和结论，缺桥就搭桥','排掉无关项，检查有没有偷换主体'],
+    '资料分析':['定位题干问的是哪张表、哪个年份','列式：增长率、比重、平均数三选一','截位速算，保留两位有效数字够用','最后核对单位和"同比/环比"']
+  };
+
+  $('teachBtn').onclick=function(){
+    var m=$('teachMod').value, q=$('teachQ').value.trim();
+    if(!q){ if(window.toast) toast('先写一句题干大意'); return; }
+    var steps=TPL[m];
+    var out=['题型：'+m,'题干：'+q,'','讲解步骤：'];
+    steps.forEach(function(s,i){ out.push('  '+(i+1)+'. '+s) });
+    out.push('');
+    out.push('收尾一句：这道题考的是「'+m+'」里的常规套路，换个数也要按这套顺序走，别凭感觉。');
+    $('teachOut').classList.remove('empty');
+    $('teachOut').textContent=out.join('\n');
+  };
+
+  $('matchBtn').onclick=function(){
+    var edu=$('mEdu').value, major=$('mMajor').value, out=[];
+    if(edu.indexOf('专科')>=0){
+      out.push('可报方向：省考与事业单位岗位为主，国考里专科可报的岗位每年都在减少');
+      out.push('建议班型：先上基础班把行测方法过一遍，别直接冲长期班');
+      out.push('提醒：先把学历提升或专升本的事定下来，岗位选择面会宽很多。');
+    }else if(edu.indexOf('大三')>=0){
+      out.push('可报方向：以明年应届身份报考，今年先按国考标准练');
+      out.push('建议班型：校内班（11 月开课，零通勤）+ 长期班，把基础和方法一次打牢');
+      out.push('提醒：大三这一年最值钱，别等到大四才从零开始。');
+    }else{
+      out.push('可报方向：国考、省考都能报，选调生要看院校和党员条件');
+      out.push('建议班型：校内冲刺班 + 长期班，模考节奏跟着考试时间来');
+      out.push('提醒：应届身份只有一年，报考别拖到最后一天。');
+    }
+    if(major!=='不限专业'){
+      out.push('');
+      out.push('专业提示：'+major+'能报的限定岗位竞争小一些，但岗位数量少；建议同时准备“不限专业”的岗，行测分数要更稳。');
+    }else{
+      out.push('');
+      out.push('专业提示：不限专业岗位报名人数最多，言语和判断两块必须拉分。');
+    }
+    $('matchOut').classList.remove('empty');
+    $('matchOut').textContent=out.join('\n');
+  };
+})();
+</script>
+<script>
+window.GK_API=false;
+(function(){
+  try{
+    fetch('api/health',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.ok){ window.GK_API=true;
+        var m=document.getElementById('admMode'); if(m){ m.textContent='已连接后端服务'; m.className='adm-mode on'; }
+        var t=document.getElementById('admTip'); if(t){ t.textContent='记录存在服务器的 data/registrations.json 里，三人看到的名单一致；换设备也能查。'; }
+        var fr=document.getElementById('drillFrame');
+        if(fr && fr.getAttribute('srcdoc')){ fr.removeAttribute('srcdoc'); fr.src='drill.html'; setTimeout(function(){ if(window.fitDrill) fitDrill(); },300); }
+      }
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+<script>
+(function(){
+  var STORE='dy_gk_signups', PASS='12345678', SESS='dy_gk_admin_ok', PWSESS='dy_gk_admin_pw';
+  var pw='';
+  function $(id){return document.getElementById(id)}
+  function load(){ try{ return JSON.parse(localStorage.getItem(STORE)||'[]'); }catch(e){ return []; } }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+
+  function showPanel(){
+    $('admGate').style.display='none';
+    $('admPanel').style.display='';
+    render();
+    if(window.gkLoadUsers) window.gkLoadUsers(pw);
+  }
+
+  function rowHtml(r,serverMode){
+    var t=String(r.submittedAt||r.time||'').replace('T',' ').slice(0,16);
+    var st=serverMode
+      ? '<td><button class="btn btn-ghost btn-sm" type="button" data-phone="'+esc(r.phone)+'" data-status="'+esc(r.status||'待联系')+'" onclick="gkToggleStatus(this)" style="padding:3px 10px;font-size:12px">'+esc(r.status||'待联系')+'</button></td>'
+      : '<td>—</td>';
+    return '<tr><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.schoolGrade||r.school)+'</td>'+
+      '<td>'+esc(r.examDirection||r.direction)+'</td><td>'+esc(r.classType)+'</td><td>'+esc(r.contactTime)+'</td>'+
+      '<td>'+esc(r.remark||r.note||'—')+'</td>'+st+'<td>'+t+'</td></tr>';
+  }
+
+  function paint(total,today,top,rowsHtml,empty){
+    $('admTotal').textContent=total;
+    $('admToday').textContent=today;
+    $('admDir').textContent=top;
+    $('admEmpty').style.display=empty?'':'none';
+    $('admBody').innerHTML=rowsHtml||'';
+  }
+
+  function renderLocal(){
+    var list=load().slice().reverse();
+    var today=new Date().toISOString().slice(0,10);
+    var dirs={};
+    list.forEach(function(r){ if(r.direction) dirs[r.direction]=(dirs[r.direction]||0)+1; });
+    var top='—', n=0;
+    Object.keys(dirs).forEach(function(k){ if(dirs[k]>n){ n=dirs[k]; top=k; } });
+    paint(list.length, list.filter(function(r){ return (r.time||'').slice(0,10)===today; }).length, top,
+      list.map(function(r){ return rowHtml(r,false); }).join(''), !list.length);
+  }
+
+  function renderServer(){
+    var hdr={'x-admin-password':pw};
+    fetch('api/registration/list?pageSize=200',{headers:hdr,cache:'no-store'})
+      .then(function(r){return r.json()}).then(function(d){
+        if(!d||!d.success){ $('admEmpty').textContent=(d&&d.message)||'读取失败'; $('admEmpty').style.display=''; return; }
+        var list=d.data||[];
+        return fetch('api/registration/stats',{headers:hdr,cache:'no-store'})
+          .then(function(r){return r.json()}).then(function(s){
+            var t=s&&s.success?s.data:{total:list.length,today:0,byDirection:{}};
+            var dirs=t.byDirection||{}, top='—', n=0;
+            Object.keys(dirs).forEach(function(k){ if(dirs[k]>n){ n=dirs[k]; top=k; } });
+            paint(t.total,t.today||0,top,list.map(function(r){ return rowHtml(r,true); }).join(''), !list.length);
+          });
+      }).catch(function(){ $('admEmpty').textContent='连不上后端服务，先看本机缓存'; $('admEmpty').style.display=''; renderLocal(); });
+  }
+
+  function render(){ if(window.GK_API) renderServer(); else renderLocal(); }
+
+  window.gkToggleStatus=function(btn){
+    var cur=btn.getAttribute('data-status')||'待联系';
+    var next=cur==='待联系'?'已联系':cur==='已联系'?'已报名':'待联系';
+    fetch('api/registration/status',{method:'PATCH',headers:{'Content-Type':'application/json','x-admin-password':pw},
+      body:JSON.stringify({phone:btn.getAttribute('data-phone'),status:next})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d&&d.success){ btn.textContent=next; btn.setAttribute('data-status',next); if(window.toast) toast('状态改为'+next); }
+      }).catch(function(){ if(window.toast) toast('改状态失败，检查后端'); });
+  };
+
+  $('admEnter').onclick=function(){
+    var v=$('admPwd').value;
+    if(v===PASS){
+      pw=v;
+      try{ sessionStorage.setItem(SESS,'1'); sessionStorage.setItem(PWSESS,v); }catch(e){}
+      $('admErr').textContent='';
+      showPanel();
+    }else{
+      $('admErr').textContent='口令不对，请重新输入';
+      $('admPwd').value='';
+      $('admPwd').focus();
+    }
+  };
+  $('admPwd').addEventListener('keydown',function(e){ if(e.key==='Enter') $('admEnter').click(); });
+
+  $('admExit').onclick=function(){
+    try{ sessionStorage.removeItem(SESS); sessionStorage.removeItem(PWSESS); }catch(e){}
+    pw='';
+    $('admPanel').style.display='none';
+    $('admGate').style.display='';
+    $('admPwd').value='';
+  };
+
+  $('admExport').onclick=function(){
+    if(window.GK_API){
+      fetch('api/registration/export',{headers:{'x-admin-password':pw}}).then(function(r){
+        if(!r.ok) throw new Error('导出失败，检查后端');
+        return r.blob();
+      }).then(function(blob){
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob);
+        a.download='报名记录_'+new Date().toISOString().slice(0,10)+'.csv';
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); },1200);
+      }).catch(function(e){ if(window.toast) toast(e.message||'导出失败'); });
+      return;
+    }
+    var list=load().slice().reverse();
+    if(!list.length){ if(window.toast) toast('还没有记录可导出'); return; }
+    var head=['姓名','手机号','学校年级','方向','班型','联系时间','备注','提交时间'];
+    var rows=list.map(function(r){
+      return [r.name,r.phone,r.school,r.direction,r.classType,r.contactTime,r.note,(r.time||'').replace('T',' ')].map(function(x){
+        return '"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+      }).join(',');
+    });
+    var csv='\ufeff'+head.join(',')+'\n'+rows.join('\n');
+    var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='报名记录_'+new Date().toISOString().slice(0,10)+'.csv';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },1200);
+  };
+
+  $('admClear').onclick=function(){
+    if(window.GK_API){ if(window.toast) toast('后端记录请在服务器上清，页面不提供删除'); return; }
+    if(!load().length){ if(window.toast) toast('没有需要清空的记录'); return; }
+    if(window.confirm('确定清空本机保存的全部报名记录？这个操作不能撤销。')){
+      try{ localStorage.removeItem(STORE); }catch(e){}
+      render();
+      if(window.toast) toast('记录已清空');
+    }
+  };
+
+  try{
+    if(sessionStorage.getItem(SESS)==='1'){ pw=sessionStorage.getItem(PWSESS)||''; showPanel(); }
+  }catch(e){}
+})();
+</script>
+<script>
+(function(){
+  var COLLEGES = [
+    {name:'信息工程学院', majors:['计算机科学与技术','软件工程','网络工程','物联网工程','数据科学与大数据技术','电子信息工程']},
+    {name:'计算机学院', majors:['计算机科学与技术','软件工程','网络工程','物联网工程','人工智能','数据科学与大数据技术']},
+    {name:'经济管理学院', majors:['经济学','金融学','会计学','财务管理','工商管理','市场营销','人力资源管理','物流管理','国际经济与贸易']},
+    {name:'法学院', majors:['法学','社会工作']},
+    {name:'人文学院', majors:['汉语言文学','新闻学','广告学','秘书学']},
+    {name:'外国语学院', majors:['英语','泰语','商务英语']},
+    {name:'艺术学院', majors:['视觉传达设计','环境设计','产品设计','音乐学','舞蹈学','绘画']},
+    {name:'建筑工程学院', majors:['土木工程','工程管理','工程造价','建筑学','城乡规划']},
+    {name:'体育学院', majors:['社会体育指导与管理','休闲体育']},
+    {name:'教育学院', majors:['学前教育','小学教育','教育技术学']},
+    {name:'其他学院（手填专业）', majors:['其他专业（手填）']}
+  ];
+  var KEY='dy_gk_user';
+  var gate=document.getElementById('loginGate');
+  if(!gate) return;
+  var $=function(id){return document.getElementById(id)};
+  var cSel=$('lgCollege'), mSel=$('lgMajor'), mOther=$('lgMajorOther'), clSel=$('lgClass'), err=$('lgErr');
+
+  COLLEGES.forEach(function(c,i){
+    var o=document.createElement('option'); o.value=String(i); o.textContent=c.name; cSel.appendChild(o);
+  });
+  function fillMajors(idx){
+    mSel.innerHTML='';
+    COLLEGES[idx].majors.forEach(function(m,i){
+      var o=document.createElement('option'); o.value=String(i); o.textContent=m; mSel.appendChild(o);
+    });
+    mOther.style.display='none';
+  }
+  function fillClasses(){
+    clSel.innerHTML='';
+    for(var i=1;i<=8;i++){
+      var o=document.createElement('option'); o.textContent=i+' 班'; clSel.appendChild(o);
+    }
+    var o=document.createElement('option'); o.textContent='其他 / 不确定'; clSel.appendChild(o);
+  }
+  fillMajors(0); fillClasses();
+  cSel.addEventListener('change',function(){ fillMajors(Number(cSel.value)); });
+  mSel.addEventListener('change',function(){
+    var isOther=COLLEGES[Number(cSel.value)].majors[Number(mSel.value)].indexOf('手填')>-1;
+    mOther.style.display=isOther?'block':'none';
+    if(isOther) mOther.focus();
+  });
+
+  function readUser(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+  function saveUser(u){ try{ localStorage.setItem(KEY,JSON.stringify(u)); }catch(e){} }
+
+  function openSite(u){
+    gate.classList.add('off');
+    document.body.style.overflow='';
+    var who=document.getElementById('whoBox');
+    if(who){
+      who.innerHTML='<b>'+u.name+'</b> · '+u.college+' '+u.major+' '+u.grade+u.cls+' · <a id="switchUser">切换身份</a>';
+      who.style.display='flex';
+      document.getElementById('switchUser').onclick=function(){
+        localStorage.removeItem(KEY); location.reload();
+      };
+    }
+  }
+
+  function submit(){
+    var name=$('lgName').value.trim();
+    var no=$('lgNo').value.replace(/\s/g,'');
+    var phone=$('lgPhone').value.replace(/\s/g,'');
+    var ci=Number(cSel.value);
+    var college=COLLEGES[ci].name;
+    var major=COLLEGES[ci].majors[Number(mSel.value)];
+    if(major.indexOf('手填')>-1) major=mOther.value.trim();
+    var grade=$('lgGrade').value.replace(/\s/g,'');
+    var cls=clSel.value;
+
+    err.textContent='';
+    if(!name) { err.textContent='请填写姓名'; return; }
+    if(!/^\d{6,12}$/.test(no)) { err.textContent='学号填 6–12 位数字'; $('lgNo').focus(); return; }
+    if(!/^1[3-9]\d{9}$/.test(phone)) { err.textContent='手机号填 11 位'; $('lgPhone').focus(); return; }
+    if(!major) { err.textContent='请填写专业'; mOther.focus(); return; }
+
+    var u={name:name,no:no,phone:phone,college:college,major:major,grade:grade,cls:cls,at:new Date().toISOString()};
+    saveUser(u);
+    openSite(u);
+
+    if(window.GK_API){
+      try{
+        fetch('api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)}).catch(function(){});
+      }catch(e){}
+    }
+  }
+
+  $('lgGo').onclick=submit;
+  ['lgName','lgNo','lgPhone','lgMajorOther'].forEach(function(id){
+    $(id).addEventListener('keydown',function(e){ if(e.key==='Enter') submit(); });
+  });
+
+  var saved=readUser();
+  if(saved && saved.name && saved.no){
+    openSite(saved);
+  }else{
+    document.body.style.overflow='hidden';
+    setTimeout(function(){ $('lgName').focus(); },200);
+  }
+})();
+</script>
+<script>
+(function(){
+  function ready(fn){ if(document.readyState!=='loading') fn(); else document.addEventListener('DOMContentLoaded',fn); }
+  ready(function(){
+    var box=document.getElementById('admUsers');
+    if(!box) return;
+    var btn=document.getElementById('admUserExport');
+    var cached=[];
+    function fmt(t){ return t? String(t).slice(0,16).replace('T',' ') : '—'; }
+    window.gkLoadUsers=function(pw){
+      if(!window.GK_API){ box.style.display='none'; return; }
+      fetch('api/users/list',{headers:{'x-admin-password':pw}}).then(function(r){ return r.json(); }).then(function(d){
+        if(!d || !d.success){ box.style.display='none'; return; }
+        cached=d.data||[];
+        var tb=document.getElementById('admUserBody');
+        tb.innerHTML=cached.map(function(x){
+          return '<tr><td>'+x.name+'</td><td>'+x.no+'</td><td>'+x.phone+'</td><td>'+x.college+'</td><td>'+x.major+'</td><td>'+x.grade+x.cls+'</td><td>'+fmt(x.firstAt)+'</td><td>'+fmt(x.lastAt)+'</td></tr>';
+        }).join('');
+        document.getElementById('admUserCount').textContent=(d.total||0)+' 人';
+        box.style.display=cached.length?'block':'none';
+      }).catch(function(){ box.style.display='none'; });
+    };
+    btn.onclick=function(){
+      if(!cached.length){ if(window.toast) toast('还没有登录记录'); return; }
+      var head=['姓名','学号','手机号','学院','专业','年级','班级','首次进入','最近进入','进入次数'];
+      var rows=cached.map(function(x){
+        return [x.name,x.no,x.phone,x.college,x.major,x.grade,x.cls,fmt(x.firstAt),fmt(x.lastAt),x.count||1].map(function(v){
+          return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+        }).join(',');
+      });
+      var csv='\ufeff'+head.join(',')+'\n'+rows.join('\n');
+      var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='登录同学名单_'+new Date().toISOString().slice(0,10)+'.csv';
+      a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1200);
+    };
+  });
+})();
+</script>
+</body>
+</html>

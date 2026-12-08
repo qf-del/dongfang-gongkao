@@ -1,0 +1,13 @@
+{
+  "name": "dongfang-gongkao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "东方公考 杨林校区 报名与刷题站点（Node 原生服务）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
