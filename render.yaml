@@ -4,7 +4,6 @@ services:
     runtime: node
     plan: free
     region: singapore
-    rootDir: 网页源码/合并后端
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health

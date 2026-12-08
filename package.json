@@ -1,0 +1,12 @@
+{
+  "name": "dongfang-gongkao-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "东方公考 · 杨林校区 站点部署入口（实际服务在 网页源码/合并后端）",
+  "scripts": {
+    "start": "node \"网页源码/合并后端/server.js\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
