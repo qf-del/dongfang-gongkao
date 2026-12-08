@@ -3276,7 +3276,10 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
         <div style="padding:34px 20px 10px;text-align:center">
           <div style="font-size:12.5px;color:var(--faint);letter-spacing:1px">房间号</div>
           <div style="font-size:40px;font-weight:800;letter-spacing:8px;margin:8px 0 6px;color:#ff6234;font-variant-numeric:tabular-nums">${UI.esc(code)}</div>
-          <button class="btn btn-ghost btn-sm" id="copyCode">复制房间号</button>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" id="copyCode">复制房间号</button>
+            <button class="btn btn-primary btn-sm" id="copyLink">复制邀请链接</button>
+          </div>
           <div class="pk-waiting" style="margin-top:24px"><span class="pulse-dot"></span>${players.length > 1 ? "对手已加入，即将开始…" : "等待对手加入…"}</div>
         </div>
         <div class="pk-players">
@@ -3285,7 +3288,7 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
           ${playerCard(players[1], false, "对手")}
         </div>
         <div style="padding:8px 20px 30px;text-align:center;color:var(--faint);font-size:12px;line-height:1.8">
-          把房间号发给好友，对方在「加入房间」输入即可。<br/>每局 5 题，答对得 10 分，同分比总用时。
+          把<b>邀请链接</b>发给好友，对方点开即自动加入房间（手机流量、任何网络都能打）。<br/>也可以让对方在「加入房间」里输入房间号。每局 5 题，答对得 10 分，同分比总用时。
         </div>
         <div style="padding:0 20px">
           <button class="btn btn-plain btn-block" id="waitCancel">取消并返回</button>
@@ -3306,6 +3309,25 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
         UI.toast("房间号：" + text);
       }
     };
+    const linkBtn = root.querySelector("#copyLink");
+    if (linkBtn) linkBtn.onclick = () => {
+      const link = pkInviteLink(state.roomCode);
+      if (navigator.clipboard && link) {
+        navigator.clipboard.writeText(link).then(
+          () => UI.toast("邀请链接已复制，发给好友即可加入"),
+          () => UI.toast("邀请链接：" + link)
+        );
+      } else {
+        UI.toast("邀请链接：" + link);
+      }
+    };
+  }
+
+  /* 邀请链接：同源打开刷题页并自动加入对应房间 */
+  function pkInviteLink(code) {
+    if (!code) return "";
+    const base = location.origin && location.protocol !== "about:" ? location.origin : "";
+    return base + "/drill.html?pk=" + encodeURIComponent(code);
   }
 
   function playerCard(p, isMe, role) {
@@ -5250,6 +5272,24 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
     return { path, params };
   }
 
+  /* 邀请链接 ?pk=房间号：打开后自动进入对战并加入房间 */
+  let autoJoinCode = "";
+  try {
+    const sp = new URLSearchParams(location.search || "");
+    const c = String(sp.get("pk") || "").trim();
+    if (/^\d{4}$/.test(c)) autoJoinCode = c;
+  } catch (e) {}
+
+  function autoJoinFromLink() {
+    if (!autoJoinCode) return;
+    const code = autoJoinCode;
+    autoJoinCode = "";
+    const input = view.querySelector("#pkCode");
+    if (input) input.value = code;
+    const btn = view.querySelector("#pkJoin");
+    if (btn) setTimeout(() => btn.click(), 350);
+  }
+
   /* 「我的」统一由外层站点顶部导航承担，刷题页不再单独维护 */
   function openTopMe() {
     try {
@@ -5300,6 +5340,7 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
           setTabVisible(!inRoom);
         }
       });
+      autoJoinFromLink();
       return;
     }
     go("#/home");
@@ -5333,7 +5374,10 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
       bootEl.classList.add("hide");
       setTimeout(() => bootEl.remove(), 400);
     }
-    if (!location.hash) { try { history.replaceState(null, "", "#/home"); } catch (e) { location.hash = "#/home"; } }
+    if (!location.hash) {
+      const target = autoJoinCode ? "#/pk" : "#/home";
+      try { history.replaceState(null, "", target); } catch (e) { location.hash = target; }
+    }
     route();
     window.addEventListener("hashchange", route);
   }
