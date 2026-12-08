@@ -1452,6 +1452,37 @@ window.GK_API=false;
   function readUser(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
   function saveUser(u){ try{ localStorage.setItem(KEY,JSON.stringify(u)); }catch(e){} }
 
+  // 账号刷题记录云同步（同一账号换设备也能看到自己的记录）
+  function gkKey(u){ return String((u&&(u.email||u.phone))||'').toLowerCase(); }
+  function mergePracticeLocal(a,b){
+    a=a||{}; b=b||{};
+    var out={}; var k;
+    for(k in a){ out[k]=a[k]; }
+    for(k in b){ out[k]=b[k]; }
+    var rec={}; for(k in (a.records||{})){ rec[k]=a.records[k]; }
+    var nb=b.records||{};
+    for(k in nb){
+      var x=rec[k], y=nb[k];
+      if(!x){ rec[k]=y; continue; }
+      rec[k]={ a:Math.max(x.a||0,y.a||0), c:Math.max(x.c||0,y.c||0), last:((y.at||0)>=(x.at||0))?y.last:x.last, at:Math.max(x.at||0,y.at||0) };
+    }
+    out.records=rec;
+    var favs={}, arr=[], i;
+    [].concat(a.favs||[],b.favs||[]).forEach(function(v){ if(!favs[v]){ favs[v]=1; arr.push(v); } });
+    out.favs=arr;
+    return out;
+  }
+  function syncPractice(u){
+    var key=gkKey(u); if(!key||!window.fetch) return;
+    var local=null; try{ local=JSON.parse(localStorage.getItem('gk_practice_v1')||'null'); }catch(e){}
+    fetch('api/practice/get?key='+encodeURIComponent(key)).then(function(r){ return r.json(); }).then(function(d){
+      var sv=d&&d.data;
+      var merged=sv?mergePracticeLocal(sv,local||{}):(local||{});
+      try{ localStorage.setItem('gk_practice_v1',JSON.stringify(merged)); }catch(e){}
+      fetch('api/practice/save',{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({key:key,state:merged}) }).catch(function(){});
+    }).catch(function(){});
+  }
+
   function openSite(u){
     gate.classList.add('off');
     document.body.style.overflow='';
@@ -1483,10 +1514,12 @@ window.GK_API=false;
     // Footer who box (legacy, keep for drill page)
     var who=document.getElementById('whoBox');
     if(who){
-      var label=(u.name||'同学') + ' · ' + u.phone;
+      var label=(u.name||'同学') + ' · ' + (u.phone||u.email||'');
       who.innerHTML='<b>'+label+'</b>';
       who.style.display='flex';
     }
+    // 拉取该账号在服务器上的刷题记录
+    syncPractice(u);
   }
 
   function toast(msg){

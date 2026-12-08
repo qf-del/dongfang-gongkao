@@ -2547,6 +2547,29 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
   const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const clone = (v) => JSON.parse(JSON.stringify(v));
 
+  // 合并两份刷题记录（与后端 mergePractice 规则一致）
+  function mergeState(a, b) {
+    a = a || {};
+    b = b || {};
+    const out = Object.assign({}, a, b);
+    const rec = Object.assign({}, a.records || {});
+    const nb = b.records || {};
+    Object.keys(nb).forEach((id) => {
+      const x = rec[id];
+      const y = nb[id];
+      if (!x) { rec[id] = y; return; }
+      rec[id] = {
+        a: Math.max(x.a || 0, y.a || 0),
+        c: Math.max(x.c || 0, y.c || 0),
+        last: (y.at || 0) >= (x.at || 0) ? y.last : x.last,
+        at: Math.max(x.at || 0, y.at || 0)
+      };
+    });
+    out.records = rec;
+    out.favs = Array.from(new Set([].concat(a.favs || [], b.favs || [])));
+    return out;
+  }
+
   function defaultState() {
     return {
       nickname: "考生" + Math.floor(1000 + Math.random() * 9000),
@@ -2575,15 +2598,66 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
       } catch (e) {
         this.state = defaultState();
       }
+      this.cloudPull();
       return this;
     },
 
     save() {
+      this.saveLocalOnly();
+      this.cloudPush();
+    },
+
+    saveLocalOnly() {
       try {
         localStorage.setItem(KEY, JSON.stringify(this.state));
       } catch (e) {
         /* 存储不可用时静默降级 */
       }
+    },
+
+    /* ---------- 账号云同步（按邮箱/手机号归档） ---------- */
+    cloudKey() {
+      try {
+        const u = JSON.parse(localStorage.getItem("dy_gk_user") || "null");
+        return (u && (u.email || u.phone)) || "";
+      } catch (e) {
+        return "";
+      }
+    },
+
+    cloudPull() {
+      const key = this.cloudKey();
+      if (!key || !window.fetch) return;
+      fetch("api/practice/get?key=" + encodeURIComponent(key))
+        .then((r) => r.json())
+        .then((d) => {
+          const sv = d && d.data;
+          if (!sv) { this.cloudPush(); return; }
+          const merged = mergeState(sv, this.state);
+          if (JSON.stringify(merged) === JSON.stringify(this.state)) { this.cloudPush(); return; }
+          this.state = merged;
+          this.saveLocalOnly();
+          this.cloudPush();
+          const flag = "gk_synced_" + key;
+          if (!sessionStorage.getItem(flag)) {
+            sessionStorage.setItem(flag, "1");
+            location.reload();
+          }
+        })
+        .catch(() => {});
+    },
+
+    cloudPush() {
+      const key = this.cloudKey();
+      if (!key || !window.fetch) return;
+      clearTimeout(this._pushTimer);
+      this._pushTimer = setTimeout(() => {
+        fetch("api/practice/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: key, state: this.state })
+        }).catch(() => {});
+      }, 1500);
     },
 
     todayKey() {

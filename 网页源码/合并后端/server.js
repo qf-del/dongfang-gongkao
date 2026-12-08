@@ -255,6 +255,47 @@ function saveUsers(db) {
     console.error("写入用户库失败", e.message);
   }
 }
+/* ================= 刷题记录云存储（按账号 key 归档，跨设备同步） ================= */
+const PRACTICE_FILE = path.join(REG_DIR, "practice.json");
+function loadPractice() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(PRACTICE_FILE, "utf8"));
+    return raw && typeof raw === "object" ? raw : {};
+  } catch (e) {
+    return {};
+  }
+}
+function savePractice(db) {
+  try {
+    if (!fs.existsSync(REG_DIR)) fs.mkdirSync(REG_DIR, { recursive: true });
+    fs.writeFileSync(PRACTICE_FILE, JSON.stringify(db), "utf8");
+  } catch (e) {
+    console.error("写入刷题记录失败", e.message);
+  }
+}
+// 合并两份记录：题号取较大做题次数、最新答案，收藏取并集
+function mergePractice(oldS, newS) {
+  const a = oldS || {};
+  const b = newS || {};
+  const out = Object.assign({}, a, b);
+  const rec = Object.assign({}, a.records || {});
+  const nb = b.records || {};
+  Object.keys(nb).forEach(function (id) {
+    const x = rec[id];
+    const y = nb[id];
+    if (!x) { rec[id] = y; return; }
+    rec[id] = {
+      a: Math.max(x.a || 0, y.a || 0),
+      c: Math.max(x.c || 0, y.c || 0),
+      last: (y.at || 0) >= (x.at || 0) ? y.last : x.last,
+      at: Math.max(x.at || 0, y.at || 0)
+    };
+  });
+  out.records = rec;
+  const favSet = new Set([].concat(a.favs || [], b.favs || []));
+  out.favs = Array.from(favSet);
+  return out;
+}
 function readBody(req, cb) {
   let buf = "";
   req.on("data", (c) => {
@@ -441,6 +482,31 @@ function handleApi(req, res) {
         message: "登录成功",
         data: { id: item.id, name: item.name || "", email, phone: item.phone || "", isNew }
       });
+    });
+    return true;
+  }
+
+  /* ========= 刷题记录：按账号读取 ========= */
+  if (p === "/api/practice/get" && req.method === "GET") {
+    const key = String(u.searchParams.get("key") || "").trim().toLowerCase();
+    if (!key) { json(res, 400, { success: false, message: "缺少账号标识" }); return true; }
+    const db = loadPractice();
+    json(res, 200, { success: true, data: db[key] || null });
+    return true;
+  }
+
+  /* ========= 刷题记录：保存并合并 ========= */
+  if (p === "/api/practice/save" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      if (err) return json(res, 400, { success: false, message: "数据格式不对" });
+      const key = String(body.key || "").trim().toLowerCase();
+      const state = body.state && typeof body.state === "object" ? body.state : null;
+      if (!key) return json(res, 400, { success: false, message: "缺少账号标识" });
+      if (!state) return json(res, 400, { success: false, message: "缺少记录数据" });
+      const db = loadPractice();
+      db[key] = mergePractice(db[key], state);
+      savePractice(db);
+      json(res, 200, { success: true, message: "已保存", data: db[key] });
     });
     return true;
   }
