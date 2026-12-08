@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dongfang-gongkao
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: 网页源码/合并后端
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: ADMIN_PASSWORD
+        value: "12345678"
