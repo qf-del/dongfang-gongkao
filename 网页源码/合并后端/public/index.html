@@ -382,12 +382,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <div id="loginGate">
   <div class="lg-card">
     <div class="lg-brand"><span class="dot">东</span><b>东方公考 · 杨林校区</b></div>
-    <h2 class="lg-title">手机号一键登录</h2>
-    <p class="lg-sub">输入手机号 → 获取验证码 → 即可进站刷题。</p>
+    <h2 class="lg-title">邮箱验证码登录</h2>
+    <p class="lg-sub">输入邮箱 → 获取验证码 → 即可进站刷题。</p>
 
     <div class="lg-field">
-      <label for="lgPhone">手机号</label>
-      <input id="lgPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="off">
+      <label for="lgEmail">邮箱</label>
+      <input id="lgEmail" type="text" inputmode="email" placeholder="输入邮箱，验证码发到该邮箱" autocomplete="off">
     </div>
 
     <div class="lg-field">
@@ -401,7 +401,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
     <div class="lg-err" id="lgErr"></div>
     <button class="lg-btn" type="button" id="lgGo" style="background:#00c08a"><span>进入东方公考</span></button>
-    <p class="lg-foot">登录即同意本站使用手机号做访问校验。</p>
+    <p class="lg-foot">登录即同意本站使用邮箱做访问校验，手机号可在个人中心补充。</p>
   </div>
 </div>
 
@@ -1441,7 +1441,7 @@ window.GK_API=false;
   var $=function(id){return document.getElementById(id)};
   var err=$('lgErr');
   var sendBtn=$('lgSendCode');
-  var phoneInput=$('lgPhone');
+  var emailInput=$('lgEmail');
   var codeInput=$('lgCode');
   var demoBox=$('lgDemoCode');
   var demoVal=$('lgDemoCodeVal');
@@ -1458,7 +1458,9 @@ window.GK_API=false;
     // Header "我的" dropdown - already visible now, just update phone display
     var userPhone=document.getElementById('userPhone');
     if(userPhone){
-      userPhone.textContent=(u.phone||'').replace(/(\d{3})\d{4}(\d{4})/,'$1****$2');
+      userPhone.textContent = u.phone
+        ? u.phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2')
+        : (u.email||'未绑定手机号');
     }
     // 昵称 + 头像
     var nick='同学',avatar='';
@@ -1492,16 +1494,17 @@ window.GK_API=false;
     if(window.toast){ try{ window.toast(msg); }catch(e){} }
   }
 
-  // 获取验证码（60秒倒计时）
+  // 获取验证码（邮箱，60秒倒计时）
+  var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   sendBtn.onclick=function(){
-    var phone=phoneInput.value.trim().replace(/\s/g,'');
-    if(!/^1[3-9]\d{9}$/.test(phone)){ toast('请输入正确的手机号'); phoneInput.focus(); return; }
+    var email=emailInput.value.trim().toLowerCase();
+    if(!EMAIL_RE.test(email)){ toast('请输入正确的邮箱地址'); emailInput.focus(); return; }
 
     err.textContent='';
-    fetch('api/auth/send-code',{
+    fetch('api/auth/send-email',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({phone:phone})
+      body:JSON.stringify({email:email})
     }).then(function(r){ return r.json(); })
       .then(function(d){
         if(d && d.success){
@@ -1509,8 +1512,10 @@ window.GK_API=false;
           if(d.code){
             demoBox.style.display='block';
             demoVal.textContent=d.code;
+          }else{
+            demoBox.style.display='none';
           }
-          toast('验证码已发送');
+          toast(d.message || '验证码已发送');
           startCooldown(60);
         }else{
           toast(d.message || '发送失败');
@@ -1540,41 +1545,40 @@ window.GK_API=false;
 
   // 提交登录
   function submit(){
-    var phone=phoneInput.value.trim().replace(/\s/g,'');
+    var email=emailInput.value.trim().toLowerCase();
     var code=codeInput.value.trim();
     err.textContent='';
 
-    if(!/^1[3-9]\d{9}$/.test(phone)){ toast('请输入正确的手机号'); phoneInput.focus(); return; }
+    if(!EMAIL_RE.test(email)){ toast('请输入正确的邮箱地址'); emailInput.focus(); return; }
     if(!/^\d{4,6}$/.test(code)){ toast('请输入 6 位验证码'); codeInput.focus(); return; }
 
-    var u={phone:phone,at:new Date().toISOString()};
-    saveUser(u);
-    openSite(u);
-
-    if(window.GK_API){
-      fetch('api/auth/login',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({phone:phone,code:code})
-      }).then(function(r){ return r.json(); })
-        .then(function(d){
-          if(d && d.success===false && d.message){ toast(d.message); openSite(u); }
-          // 登录失败也让用户先进站（本地先开），但 toast 提示
-        }).catch(function(){});
-    }
+    var u={email:email,phone:'',at:new Date().toISOString()};
+    fetch('api/auth/login-email',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,code:code})
+    }).then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.success){
+          if(d.data && d.data.phone) u.phone=d.data.phone;
+          saveUser(u); openSite(u);
+        }else{
+          toast((d && d.message) || '验证码错误或已过期');
+        }
+      }).catch(function(){ toast('网络请求失败，请重启服务'); });
   }
 
   $('lgGo').onclick=submit;
-  ['lgPhone','lgCode'].forEach(function(id){
+  ['lgEmail','lgCode'].forEach(function(id){
     var el=document.getElementById(id);
-    if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(id==='lgPhone') sendBtn.onclick(); else submit(); } });
+    if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(id==='lgEmail') sendBtn.onclick(); else submit(); } });
   });
 
   // 已登录？直接进站
   var saved=readUser();
   var userMenu=document.getElementById('userMenu');
   var userBox=document.getElementById('userBox');
-  if(saved && saved.phone){
+  if(saved && (saved.email || saved.phone)){
     openSite(saved);
   }else{
     // 未登录状态：点"我的 ▾"弹出登录框
@@ -1582,7 +1586,7 @@ window.GK_API=false;
       e.stopPropagation();
       gate.classList.remove('off');
       document.body.style.overflow='hidden';
-      document.getElementById('lgPhone').focus();
+      document.getElementById('lgEmail').focus();
     };
   }
   // 点页面其他地方关闭菜单
@@ -1705,7 +1709,8 @@ window.GK_API=false;
         var nick=(st&&st.nickname)||'同学';
         var avatar=(st&&st.avatar)||'';
         var phone=(u&&u.phone)||'';
-        var phoneMask=phone?phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'):'未绑定手机号';
+        var email=(u&&u.email)||'';
+        var phoneMask=phone?phone.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'):(email||'未绑定手机号');
         var favs=(st&&st.favs)?st.favs.length:0;
         var ps=readPractice();
         var done=ps?ps.done:0, correct=ps?ps.correct:0, rate=ps?ps.rate:0;
@@ -1725,6 +1730,7 @@ window.GK_API=false;
           +'<div class="uc-stat"><b>'+rate+'%</b><small>正确率</small></div>'
           +'<div class="uc-stat"><b>'+favs+'</b><small>收藏</small></div>'
           +'</div>';
+        h+='<div class="uc-field" style="margin-top:20px"><label>登录邮箱</label><input value="'+esc(email)+'" readonly style="background:#f5f1e9;color:var(--ink-soft)"></div>';
         h+='<div class="uc-field" style="margin-top:20px"><label>昵称</label><input id="pfNick" value="'+esc(nick)+'" placeholder="输入昵称" maxlength="20"></div>';
         h+='<div class="uc-field"><label>手机号</label><input id="pfPhone" value="'+esc(phone)+'" placeholder="输入11位手机号" maxlength="11" inputmode="numeric"></div>';
         h+='<button class="uc-save" id="pfSave">保存修改</button>';
@@ -1770,7 +1776,7 @@ window.GK_API=false;
             try{ localStorage.setItem('dy_gk_user',JSON.stringify(cu)); }catch(e){}
           }
           var hn=document.getElementById('userNick'); if(hn) hn.textContent=nv;
-          var hp=document.getElementById('userPhone'); if(hp) hp.textContent=pv?pv.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'):'未登录';
+          var hp=document.getElementById('userPhone'); if(hp) hp.textContent=pv?pv.replace(/(\d{3})\d{4}(\d{4})/,'$1****$2'):((cu&&cu.email)||'未绑定手机号');
           var ha=document.getElementById('userAvatar'); if(ha){ if(s.avatar){ ha.innerHTML='<img src="'+s.avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">'; } else { ha.textContent=nv.slice(0,1); } }
           if(typeof toast==='function') toast('已保存');
           renderMe('profile');
@@ -1781,7 +1787,8 @@ window.GK_API=false;
       title:'📋 我的报名',
       sub:'从服务器查询你提交过的报名记录',
       render:function(u,body){ body=body||document.getElementById('ucBody');
-        if(!u||!u.phone){ body.innerHTML='<div class="uc-empty">未登录</div>'; return; }
+        if(!u||(!u.phone&&!u.email)){ body.innerHTML='<div class="uc-empty">未登录</div>'; return; }
+        if(!u.phone){ body.innerHTML='<div class="uc-empty">报名记录按手机号查询，请先到「个人中心」填写并保存手机号</div>'; return; }
         body.innerHTML='<div class="uc-empty">加载中...</div>';
         fetch('api/registration/my?phone='+encodeURIComponent(u.phone))
           .then(function(r){ return r.json(); })
@@ -1944,7 +1951,7 @@ window.GK_API=false;
           e.stopPropagation();
           document.getElementById('loginGate').classList.remove('off');
           document.body.style.overflow='hidden';
-          document.getElementById('lgPhone').focus();
+          document.getElementById('lgEmail').focus();
         };
         document.body.style.overflow='hidden';
       }
@@ -1961,9 +1968,9 @@ window.GK_API=false;
         e.stopPropagation();
         document.getElementById('loginGate').classList.remove('off');
         document.body.style.overflow='hidden';
-        document.getElementById('lgPhone').focus();
+        document.getElementById('lgEmail').focus();
       };
-      setTimeout(function(){ var p=document.getElementById('lgPhone'); if(p)p.focus(); },100);
+      setTimeout(function(){ var p=document.getElementById('lgEmail'); if(p)p.focus(); },100);
       return;
     }
     if(PANELS[mi]){ location.hash='#/me/'+mi; }

@@ -101,6 +101,99 @@ async function sendSms(phone, code) {
   return { ok: true, mock: true };
 }
 
+/* ================= 邮箱验证码服务 =================
+ * 设置以下环境变量即切换为真实邮件发送（QQ 邮箱 / 163 邮箱均可）：
+ *   SMTP_HOST=smtp.qq.com
+ *   SMTP_PORT=465
+ *   SMTP_USER=你的邮箱@qq.com
+ *   SMTP_PASS=邮箱授权码（QQ 邮箱设置里生成的 16 位授权码，不是登录密码）
+ * 无配置时自动降级为演示模式，验证码直接显示在登录框下方。
+ */
+const EMAIL_CONFIG = {
+  host: process.env.SMTP_HOST || "",
+  port: Number(process.env.SMTP_PORT) || 465,
+  user: process.env.SMTP_USER || "",
+  pass: process.env.SMTP_PASS || "",
+  fromName: process.env.SMTP_FROM_NAME || "东方公考 · 杨林校区"
+};
+const EMAIL_MODE = !!(EMAIL_CONFIG.host && EMAIL_CONFIG.user && EMAIL_CONFIG.pass);
+
+function b64(s) {
+  return Buffer.from(String(s), "utf8").toString("base64");
+}
+
+// 零依赖 SMTP 客户端（SSL 465），返回 Promise
+function smtpSend(to, subject, text) {
+  const tls = require("tls");
+  const os = require("os");
+  return new Promise(function (resolve, reject) {
+    let settled = false;
+    const sock = tls.connect({ host: EMAIL_CONFIG.host, port: EMAIL_CONFIG.port, servername: EMAIL_CONFIG.host });
+    let step = 0;
+    let buf = "";
+    function fail(e) {
+      if (settled) return;
+      settled = true;
+      try { sock.destroy(); } catch (_) {}
+      reject(e);
+    }
+    function done() {
+      if (settled) return;
+      settled = true;
+      try { sock.end(); } catch (_) {}
+      resolve({ ok: true });
+    }
+    function send(line) { sock.write(line + "\r\n"); }
+
+    sock.setTimeout(20000, function () { fail(new Error("SMTP 连接超时")); });
+    sock.on("error", fail);
+
+    const mail = [
+      "From: =?UTF-8?B?" + b64(EMAIL_CONFIG.fromName) + "?= <" + EMAIL_CONFIG.user + ">",
+      "To: <" + to + ">",
+      "Subject: =?UTF-8?B?" + b64(subject) + "?=",
+      "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      b64(text).replace(/(.{76})/g, "$1\r\n"),
+      ""
+    ].join("\r\n");
+
+    sock.on("data", function (d) {
+      buf += d.toString("utf8");
+      let i;
+      while ((i = buf.indexOf("\r\n")) >= 0) {
+        const line = buf.slice(0, i);
+        buf = buf.slice(i + 2);
+        if (/^\d{3}-/.test(line)) continue; // 多行响应，等最后一行
+        const code = line.slice(0, 3);
+        if (step === 0 && code === "220") { step = 1; send("EHLO " + (os.hostname() || "localhost")); continue; }
+        if (step === 1 && code === "250") { step = 2; send("AUTH LOGIN"); continue; }
+        if (step === 2 && code === "334") { step = 3; send(b64(EMAIL_CONFIG.user)); continue; }
+        if (step === 3 && code === "334") { step = 4; send(b64(EMAIL_CONFIG.pass)); continue; }
+        if (step === 4 && code === "235") { step = 5; send("MAIL FROM:<" + EMAIL_CONFIG.user + ">"); continue; }
+        if (step === 5 && code === "250") { step = 6; send("RCPT TO:<" + to + ">"); continue; }
+        if (step === 6 && code === "250") { step = 7; send("DATA"); continue; }
+        if (step === 7 && code === "354") { step = 8; sock.write(mail + "\r\n.\r\n"); continue; }
+        if (step === 8 && code === "250") { step = 9; send("QUIT"); return done(); }
+        if (code === "535" || code === "530") return fail(new Error("邮箱认证失败，请检查授权码是否正确"));
+        if (/^[45]/.test(code)) return fail(new Error("SMTP 错误: " + line));
+      }
+    });
+  });
+}
+
+async function sendEmailCode(to, code) {
+  if (!EMAIL_MODE) {
+    console.log("📩 [演示邮件] 收件人=" + to + "  验证码=" + code + "  5 分钟内有效");
+    return { ok: true, mock: true };
+  }
+  await smtpSend(to, "【东方公考】登录验证码", "您的登录验证码是：" + code + "，5 分钟内有效。如非本人操作请忽略本邮件。");
+  console.log("✅ [真实邮件] 已发送到 " + to + "  验证码=" + code);
+  return { ok: true, mock: false };
+}
+
 const PORT = Number(process.env.PORT) || 8080;
 const ADMIN_PASSWORD_ENV_HINT = true;
 const PUBLIC_DIR = path.join(__dirname, "public");
@@ -268,6 +361,85 @@ function handleApi(req, res) {
           mode: "demo-fallback",
           code: code
         });
+      });
+    });
+    return true;
+  }
+
+  /* ========= 发送邮箱验证码（真实邮件优先，无配置降级演示） ========= */
+  if (p === "/api/auth/send-email" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      if (err) return json(res, 400, { success: false, message: "数据格式不对" });
+      const email = String(body.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { success: false, message: "请输入正确的邮箱地址" });
+
+      const key = "email:" + email;
+      const last = PHONE_CODE_LAST.get(key) || 0;
+      const now = Date.now();
+      const remain = Math.ceil((last + PHONE_CODE_COOLDOWN_MS - now) / 1000);
+      if (remain > 0) return json(res, 429, { success: false, message: "请 " + remain + " 秒后再发", cooldown: remain });
+
+      const code = genPhoneCode();
+      setPhoneCode(key, code);
+
+      sendEmailCode(email, code).then(function (result) {
+        json(res, 200, {
+          success: true,
+          message: result.mock ? "验证码已生成（未配置邮箱，当前为演示模式）" : "验证码已发送，请查收邮箱",
+          expireIn: Math.floor(PHONE_CODE_TTL_MS / 1000),
+          mode: result.mock ? "demo" : "prod",
+          code: result.mock ? code : undefined
+        });
+      }).catch(function (e) {
+        console.warn("⚠️  邮件发送失败，降级为演示模式：" + (e && e.message ? e.message : e));
+        json(res, 200, {
+          success: true,
+          message: "邮件发送失败，已切换演示模式",
+          expireIn: Math.floor(PHONE_CODE_TTL_MS / 1000),
+          mode: "demo-fallback",
+          code: code
+        });
+      });
+    });
+    return true;
+  }
+
+  /* ========= 邮箱 + 验证码登录 ========= */
+  if (p === "/api/auth/login-email" && req.method === "POST") {
+    readBody(req, (err, body) => {
+      if (err) return json(res, 400, { success: false, message: "数据格式不对" });
+      const email = String(body.email || "").trim().toLowerCase();
+      const code = String(body.code || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(res, 400, { success: false, message: "请输入正确的邮箱地址" });
+      if (!/^\d{4,6}$/.test(code)) return json(res, 400, { success: false, message: "请输入验证码" });
+
+      const key = "email:" + email;
+      if (!verifyPhoneCode(key, code)) {
+        invalidatePhoneCode(key);
+        return json(res, 400, { success: false, message: "验证码错误或已过期，请重新发送" });
+      }
+      invalidatePhoneCode(key);
+
+      const db = loadUsers();
+      const now = new Date().toISOString();
+      let item = db.items.find((x) => x.email === email);
+      const isNew = !item;
+      if (item) {
+        item.lastAt = now;
+        item.count = (item.count || 1) + 1;
+      } else {
+        item = {
+          id: "U" + String(db.items.length + 1).padStart(4, "0"),
+          email, phone: "", name: "",
+          firstAt: now, lastAt: now, count: 1
+        };
+        db.items.unshift(item);
+      }
+      saveUsers(db);
+      json(res, 200, {
+        success: true,
+        message: "登录成功",
+        data: { id: item.id, name: item.name || "", email, phone: item.phone || "", isNew }
       });
     });
     return true;
