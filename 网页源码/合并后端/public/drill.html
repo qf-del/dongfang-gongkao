@@ -4215,6 +4215,7 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
     let idx = 0;
     let selected = null;
     let revealed = false;
+    let autoTimer = null;
     const answers = [];
     const startedAt = Date.now();
 
@@ -4251,7 +4252,13 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
       `;
 
       paintOptions();
-      view.querySelector("#quizBack").onclick = () => goBack(backTo);
+      view.querySelector("#quizBack").onclick = () => {
+        if (autoTimer) {
+          clearTimeout(autoTimer);
+          autoTimer = null;
+        }
+        goBack(backTo);
+      };
       view.querySelector("#mainBtn").onclick = onMain;
       view.querySelector("#favBtn").onclick = () => {
         const on = Store.toggleFav(q.id);
@@ -4321,15 +4328,33 @@ window.__QUESTION_BANK__=[{"id":"cs-01","module":"changshi","point":"政治常�
         const prog = view.querySelector(".quiz-progress-bar i");
         if (prog) prog.style.width = Math.round(((idx + 1) / queue.length) * 100) + "%";
         setTimeout(() => slot.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
-      } else {
-        if (idx === queue.length - 1) showResult();
-        else {
-          idx += 1;
-          selected = null;
-          revealed = false;
-          draw();
-          window.scrollTo(0, 0);
+
+        // 答对：短暂停留展示解析后自动进入下一题；答错：保持手动点「下一题」
+        if (correct && idx < queue.length - 1) {
+          if (autoTimer) clearTimeout(autoTimer);
+          autoTimer = setTimeout(() => {
+            autoTimer = null;
+            if (revealed) advance();
+          }, 1200);
         }
+      } else {
+        advance();
+      }
+    }
+
+    function advance() {
+      if (autoTimer) {
+        clearTimeout(autoTimer);
+        autoTimer = null;
+      }
+      if (idx === queue.length - 1) {
+        showResult();
+      } else {
+        idx += 1;
+        selected = null;
+        revealed = false;
+        draw();
+        window.scrollTo(0, 0);
       }
     }
 
