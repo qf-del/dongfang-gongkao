@@ -1,0 +1,41 @@
+import http from './http'
+
+export const authApi = {
+  sendCode: (email, scene = 'LOGIN') => http.post('/auth/send-code', { email, scene }),
+  loginByEmail: (data) => http.post('/auth/login/email', data),
+  loginByPassword: (data) => http.post('/auth/login/password', data),
+  register: (data) => http.post('/auth/register', data),
+  me: () => http.get('/auth/me'),
+  updateProfile: (data) => http.put('/auth/profile', data)
+}
+
+export const publicApi = {
+  announcements: () => http.get('/public/announcements')
+}
+
+export const practiceApi = {
+  questions: (params) => http.get('/practice/questions', { params }),
+  answer: (data) => http.post('/practice/answer', data),
+  wrongBook: (params) => http.get('/practice/wrong-book', { params }),
+  stats: () => http.get('/practice/stats')
+}
+
+export const registrationApi = {
+  submit: (data) => http.post('/registrations', data),
+  my: () => http.get('/registrations/my'),
+  audit: (id) => http.get(`/registrations/${id}/audit`)
+}
+
+export const adminApi = {
+  dashboard: () => http.get('/admin/stats/dashboard'),
+  registrations: (params) => http.get('/admin/registrations', { params }),
+  colleges: () => http.get('/admin/registrations/colleges'),
+  review: (id, data) => http.post(`/admin/registrations/${id}/review`, data),
+  exportExcel: (params) => http.get('/admin/registrations/export', { params, responseType: 'blob' }),
+  users: (params) => http.get('/admin/users', { params }),
+  questions: (params) => http.get('/admin/questions', { params }),
+  createQuestion: (data) => http.post('/admin/questions', data),
+  updateQuestion: (id, data) => http.put(`/admin/questions/${id}`, data),
+  deleteQuestion: (id) => http.delete(`/admin/questions/${id}`),
+  publishAnnouncement: (data) => http.post('/admin/announcements', data)
+}
