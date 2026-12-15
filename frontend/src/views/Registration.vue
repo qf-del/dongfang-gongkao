@@ -7,9 +7,22 @@
         <el-row :gutter="16">
           <el-col :span="12"><el-form-item label="真实姓名"><el-input v-model="form.realName" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="学号"><el-input v-model="form.studentNo" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="学院"><el-input v-model="form.college" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="专业"><el-input v-model="form.major" /></el-form-item></el-col>
-          <el-col :span="12"><el-form-item label="年级"><el-input v-model="form.grade" placeholder="如 2024级" /></el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="学院">
+            <el-select v-model="form.college" style="width:100%" @change="onCollegeChange">
+              <el-option v-for="c in collegeNames" :key="c" :label="c" :value="c" />
+            </el-select>
+          </el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="专业">
+            <el-select v-if="majorOptions.length" v-model="form.major" style="width:100%">
+              <el-option v-for="m in majorOptions" :key="m" :label="m" :value="m" />
+            </el-select>
+            <el-input v-else v-model="form.major" placeholder="请填写专业名称" />
+          </el-form-item></el-col>
+          <el-col :span="12"><el-form-item label="年级">
+            <el-select v-model="form.grade" style="width:100%">
+              <el-option v-for="g in grades" :key="g" :label="g" :value="g" />
+            </el-select>
+          </el-form-item></el-col>
           <el-col :span="12"><el-form-item label="班级"><el-input v-model="form.className" /></el-form-item></el-col>
           <el-col :span="12"><el-form-item label="手机号"><el-input v-model="form.phone" maxlength="11" /></el-form-item></el-col>
           <el-col :span="12">
@@ -68,15 +81,31 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { registrationApi } from '../api'
 
 const posts = ['国考', '省考', '事业单位', '烟草', '选调生', '西部计划']
+const grades = ['2026级', '2025级', '2024级', '2023级', '2022级']
+const COLLEGE_MAJORS = {
+  '信息工程学院': ['计算机科学与技术', '软件工程', '网络工程', '物联网工程', '数据科学与大数据技术', '电子信息工程'],
+  '计算机学院': ['计算机科学与技术', '软件工程', '网络工程', '物联网工程', '人工智能', '数据科学与大数据技术'],
+  '经济管理学院': ['经济学', '金融学', '会计学', '财务管理', '工商管理', '市场营销', '人力资源管理', '物流管理', '国际经济与贸易'],
+  '法学院': ['法学', '社会工作'],
+  '人文学院': ['汉语言文学', '新闻学', '广告学', '秘书学'],
+  '外国语学院': ['英语', '泰语', '商务英语'],
+  '艺术学院': ['视觉传达设计', '环境设计', '产品设计', '音乐学', '舞蹈学', '绘画'],
+  '建筑工程学院': ['土木工程', '工程管理', '工程造价', '建筑学', '城乡规划'],
+  '体育学院': ['社会体育指导与管理', '休闲体育'],
+  '教育学院': ['学前教育', '小学教育', '教育技术学']
+}
+const collegeNames = Object.keys(COLLEGE_MAJORS).concat(['其他学院（手填专业）'])
 const form = reactive({
   realName: '', studentNo: '', college: '信息工程学院', major: '计算机科学与技术',
   grade: '2024级', className: '计科3班', phone: '', targetPost: '国考', remark: ''
 })
+const majorOptions = computed(() => COLLEGE_MAJORS[form.college] || [])
+const onCollegeChange = () => { form.major = majorOptions.value[0] || '' }
 const mine = ref([])
 const submitting = ref(false)
 const auditVisible = ref(false)
