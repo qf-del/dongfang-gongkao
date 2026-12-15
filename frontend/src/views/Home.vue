@@ -92,11 +92,51 @@
         </div>
       </div>
     </section>
+
+    <section class="section tight">
+      <div class="container grid2">
+        <div class="card">
+          <h3 class="blk-title">我的备考数据</h3>
+          <p class="mini">来自后端统计接口 /api/practice/stats</p>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="label">累计答题</div><div class="value">{{ stats.total || 0 }}</div></div>
+            <div class="stat-box green"><div class="label">正确率</div><div class="value">{{ stats.accuracy || 0 }}%</div></div>
+            <div class="stat-box orange"><div class="label">错题待复习</div><div class="value">{{ stats.wrongBookCount || 0 }}</div></div>
+            <div class="stat-box purple"><div class="label">在线题量</div><div class="value">{{ summary.questionCount || 0 }}</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="blk-title">站内公告</h3>
+          <p class="mini">来自后端接口 /api/public/announcements</p>
+          <el-empty v-if="!announcements.length" description="暂无公告" :image-size="60" />
+          <div v-else class="ann-list">
+            <div v-for="a in announcements" :key="a.id" class="ann-item">
+              <b>{{ a.title }}</b>
+              <span class="mini">{{ fmt(a.createdAt) }}</span>
+              <p>{{ a.content }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import { practiceApi, publicApi } from '../api'
+
+const stats = ref({})
+const summary = ref({})
+const announcements = ref([])
+const fmt = (v) => (v ? String(v).replace('T', ' ').slice(0, 16) : '')
+
+onMounted(async () => {
+  try { announcements.value = (await publicApi.announcements()).data || [] } catch (e) { announcements.value = [] }
+  try { summary.value = (await publicApi.summary()).data || {} } catch (e) { summary.value = {} }
+  try { stats.value = (await practiceApi.stats()).data || {} } catch (e) { stats.value = {} }
+})
 
 const contacts = [
   { n: '康耳总', tel: '18987857175', wx: 'kccydk' },
@@ -187,10 +227,24 @@ const copyWx = async (wx, who) => {
 .contact-row button { background: none; border: 1px dashed var(--line-strong); border-radius: 999px; padding: 2px 9px; font-size: 11.5px; color: var(--muted); transition: .15s; cursor: pointer; }
 .contact-row button:hover { border-color: var(--brand); color: var(--brand-deep); }
 
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.blk-title { margin: 0 0 4px; font-size: 18px; font-family: var(--serif); }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.stat-box { border-radius: 12px; padding: 13px 14px; background: linear-gradient(135deg, #e04a20, #f07b4e); color: #fffdf8; }
+.stat-box.green { background: linear-gradient(135deg, #0f6b60, #2f9488); }
+.stat-box.orange { background: linear-gradient(135deg, #b8791f, #dfa04a); }
+.stat-box.purple { background: linear-gradient(135deg, #6f4b8c, #9a76b5); }
+.stat-box .label { font-size: 12px; opacity: .92; }
+.stat-box .value { font-family: var(--serif); font-size: 21px; font-weight: 700; margin-top: 4px; }
+.ann-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.ann-item { border-bottom: 1px dashed var(--line); padding-bottom: 9px; }
+.ann-item p { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.75; }
+
 @media (max-width: 960px) {
   .hero-grid { grid-template-columns: 1fr; gap: 28px; }
   .hero { padding: 36px 0 24px; }
   .grid3 { grid-template-columns: 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
   .page { margin: -18px -14px -32px; }
