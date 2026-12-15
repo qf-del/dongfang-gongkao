@@ -1,12 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
+  { path: '/portal', component: () => import('../views/Portal.vue'), meta: { guest: true, title: '站点总入口' } },
   { path: '/login', component: () => import('../views/Login.vue'), meta: { guest: true } },
   { path: '/apply', component: () => import('../views/Apply.vue'), meta: { guest: true } },
   {
     path: '/',
     component: () => import('../views/Layout.vue'),
-    redirect: '/home',
+    redirect: '/portal',
     children: [
       { path: 'home', component: () => import('../views/Home.vue'), meta: { title: '首页' } },
       { path: 'practice', component: () => import('../views/Practice.vue'), meta: { title: '刷题训练' } },
