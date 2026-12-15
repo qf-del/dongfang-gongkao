@@ -194,3 +194,30 @@ CREATE USER IF NOT EXISTS 'gongkao'@'%' IDENTIFIED BY 'Gongkao@2026';
 GRANT ALL PRIVILEGES ON dongfang_gongkao.* TO 'gongkao'@'localhost';
 GRANT ALL PRIVILEGES ON dongfang_gongkao.* TO 'gongkao'@'%';
 FLUSH PRIVILEGES;
+
+-- ============================================================
+--  多人 PK 对战（3~5 人同房），对应 PkRoom / PkPlayer 实体
+-- ============================================================
+CREATE TABLE IF NOT EXISTS pk_room (
+  id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+  code          VARCHAR(6)  NOT NULL COMMENT '6 位房间号',
+  owner_id      BIGINT      NOT NULL COMMENT '房主用户 ID',
+  question_ids  TEXT        NOT NULL COMMENT '题目 ID 列表，逗号分隔',
+  max_players   INT         NOT NULL DEFAULT 5 COMMENT '房间人数上限 2~5',
+  status        VARCHAR(16) NOT NULL DEFAULT 'WAITING' COMMENT 'WAITING/PLAYING/FINISHED',
+  created_at    DATETIME    DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_pk_room_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='多人 PK 房间';
+
+CREATE TABLE IF NOT EXISTS pk_player (
+  id         BIGINT PRIMARY KEY AUTO_INCREMENT,
+  room_id    BIGINT      NOT NULL,
+  user_id    BIGINT      NOT NULL,
+  name       VARCHAR(64) DEFAULT NULL,
+  score      INT         NOT NULL DEFAULT 0 COMMENT '答对题数',
+  q_idx      INT         NOT NULL DEFAULT 0 COMMENT '已答到第几题',
+  finished   TINYINT     NOT NULL DEFAULT 0,
+  joined_at  DATETIME    DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_pk_player (room_id, user_id),
+  KEY idx_pk_player_room (room_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='多人 PK 参赛者';

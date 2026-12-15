@@ -47,15 +47,44 @@ public class PracticeService {
     public Map<String, Object> myStats(AuthUser user) {
         long total = recordMapper.countByUser(user.id());
         long correct = recordMapper.countCorrectByUser(user.id());
+        long today = recordMapper.countToday(user.id());
+        long todayCorrect = recordMapper.countTodayCorrect(user.id());
         Map<String, Object> data = new HashMap<>();
         data.put("total", total);
         data.put("correct", correct);
         data.put("wrong", total - correct);
         data.put("accuracy", total == 0 ? 0 : Math.round(correct * 1000.0 / total) / 10.0);
+        data.put("today", today);
+        data.put("todayCorrect", todayCorrect);
+        data.put("todayAccuracy", today == 0 ? 0 : Math.round(todayCorrect * 1000.0 / today) / 10.0);
         data.put("byCategory", recordMapper.statsByCategory(user.id()));
         data.put("trend7Days", recordMapper.trend7Days(user.id()));
         data.put("wrongBookCount", recordMapper.countWrongBook(user.id()));
         return data;
+    }
+
+    /** 五大模块卡片：题库题量 + 我的已答数与正确率 */
+    public List<Map<String, Object>> modules(AuthUser user) {
+        List<Map<String, Object>> all = questionMapper.countByCategory();
+        Map<String, Map<String, Object>> mine = new HashMap<>();
+        for (Map<String, Object> row : recordMapper.statsByCategory(user.id())) {
+            mine.put(String.valueOf(row.get("name")), row);
+        }
+        List<Map<String, Object>> result = new java.util.ArrayList<>();
+        for (Map<String, Object> row : all) {
+            String category = String.valueOf(row.get("name"));
+            long total = ((Number) row.get("value")).longValue();
+            Map<String, Object> stat = mine.get(category);
+            long answered = stat == null ? 0 : ((Number) stat.get("total")).longValue();
+            long correct = stat == null || stat.get("correct") == null ? 0 : ((Number) stat.get("correct")).longValue();
+            Map<String, Object> item = new HashMap<>();
+            item.put("category", category);
+            item.put("total", total);
+            item.put("answered", answered);
+            item.put("accuracy", answered == 0 ? null : Math.round(correct * 1000.0 / answered) / 10.0);
+            result.add(item);
+        }
+        return result;
     }
 
     public Map<String, Object> wrongBook(AuthUser user, int pageNum, int pageSize) {

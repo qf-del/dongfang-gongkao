@@ -54,4 +54,10 @@ public class PracticeController {
     public ApiResponse<Map<String, Object>> stats() {
         return ApiResponse.ok(practiceService.myStats(AuthContext.require()));
     }
+
+    /** 五大模块卡片：题量、我的已答数与正确率 */
+    @GetMapping("/modules")
+    public ApiResponse<List<Map<String, Object>>> modules() {
+        return ApiResponse.ok(practiceService.modules(AuthContext.require()));
+    }
 }

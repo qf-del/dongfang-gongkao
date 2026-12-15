@@ -23,7 +23,16 @@ export const practiceApi = {
   questions: (params) => http.get('/practice/questions', { params }),
   answer: (data) => http.post('/practice/answer', data),
   wrongBook: (params) => http.get('/practice/wrong-book', { params }),
-  stats: () => http.get('/practice/stats')
+  stats: () => http.get('/practice/stats'),
+  modules: () => http.get('/practice/modules')
+}
+
+export const pkApi = {
+  create: (maxPlayers = 5) => http.post('/pk/create', { maxPlayers }),
+  join: (code) => http.post('/pk/join', { code }),
+  start: (code) => http.post(`/pk/${code}/start`),
+  state: (code) => http.get(`/pk/${code}`),
+  answer: (code, data) => http.post(`/pk/${code}/answer`, data)
 }
 
 export const registrationApi = {

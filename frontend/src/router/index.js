@@ -11,6 +11,7 @@ const routes = [
     children: [
       { path: 'home', component: () => import('../views/Home.vue'), meta: { title: '首页' } },
       { path: 'practice', component: () => import('../views/Practice.vue'), meta: { title: '刷题训练' } },
+      { path: 'pk/:code', component: () => import('../views/Pk.vue'), meta: { title: '多人对战 PK' } },
       { path: 'wrong-book', component: () => import('../views/WrongBook.vue'), meta: { title: '我的错题本' } },
       { path: 'my-stats', component: () => import('../views/MyStats.vue'), meta: { title: '我的学习数据' } },
       { path: 'registration', component: () => import('../views/Registration.vue'), meta: { title: '考试报名' } },

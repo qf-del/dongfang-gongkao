@@ -80,11 +80,17 @@ public interface PracticeRecordMapper {
             """)
     List<Map<String, Object>> trend7Days(Long userId);
 
+    /** 今日答题量 */
+    @Select("SELECT COUNT(*) FROM practice_record WHERE user_id = #{userId} AND DATE(created_at) = CURDATE()")
+    long countToday(Long userId);
+
+    /** 今日答对数量 */
+    @Select("SELECT COUNT(*) FROM practice_record WHERE user_id = #{userId} AND DATE(created_at) = CURDATE() AND correct = 1")
+    long countTodayCorrect(Long userId);
+
     /** 全站统计：看板用 */
     @Select("SELECT COUNT(*) FROM practice_record")
-    long countAll();
-
-    @Select("SELECT COUNT(*) FROM practice_record WHERE correct = 1")
+    long countAll();    @Select("SELECT COUNT(*) FROM practice_record WHERE correct = 1")
     long countAllCorrect();
 
     @Select("SELECT COUNT(DISTINCT user_id) FROM practice_record")
