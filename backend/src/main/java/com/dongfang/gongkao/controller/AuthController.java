@@ -1,0 +1,63 @@
+package com.dongfang.gongkao.controller;
+
+import com.dongfang.gongkao.common.ApiResponse;
+import com.dongfang.gongkao.dto.*;
+import com.dongfang.gongkao.security.AuthContext;
+import com.dongfang.gongkao.security.AuthUser;
+import com.dongfang.gongkao.service.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+/**
+ * 认证接口：验证码、登录、注册、个人信息
+ */
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
+
+    /** 发送邮箱验证码 */
+    @PostMapping("/send-code")
+    public ApiResponse<Map<String, Object>> sendCode(@Valid @RequestBody SendCodeRequest request) {
+        String scene = request.getScene() == null ? "LOGIN" : request.getScene().toUpperCase();
+        return ApiResponse.ok("验证码已发送", authService.sendCode(request.getEmail(), scene));
+    }
+
+    /** 邮箱验证码登录（未注册邮箱自动创建学员账号） */
+    @PostMapping("/login/email")
+    public ApiResponse<LoginResult> loginByEmail(@Valid @RequestBody EmailLoginRequest request) {
+        return ApiResponse.ok("登录成功", authService.loginByEmail(request));
+    }
+
+    /** 账号密码登录 */
+    @PostMapping("/login/password")
+    public ApiResponse<LoginResult> loginByPassword(@Valid @RequestBody PasswordLoginRequest request) {
+        return ApiResponse.ok("登录成功", authService.loginByPassword(request));
+    }
+
+    /** 注册 */
+    @PostMapping("/register")
+    public ApiResponse<LoginResult> register(@Valid @RequestBody RegisterRequest request) {
+        return ApiResponse.ok("注册成功", authService.register(request));
+    }
+
+    /** 当前登录用户信息 */
+    @GetMapping("/me")
+    public ApiResponse<AuthUser> me() {
+        return ApiResponse.ok(AuthContext.require());
+    }
+
+    /** 修改昵称/手机号 */
+    @PutMapping("/profile")
+    public ApiResponse<Void> updateProfile(@RequestBody Map<String, String> body) {
+        authService.updateProfile(AuthContext.require(), body.get("nickname"), body.get("phone"));
+        return ApiResponse.ok("资料已更新", null);
+    }
+}
