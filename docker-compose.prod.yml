@@ -53,9 +53,9 @@ services:
       DB_USER: gongkao
       DB_PASSWORD: Gongkao@2026
       JWT_SECRET: dongfang-gongkao-prod-secret-2026-0123456789abcdef
-      MAIL_HOST: ""
-      MAIL_USER: ""
-      MAIL_PASSWORD: ""
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_USER: ${MAIL_USER:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       TZ: Asia/Shanghai
     depends_on:
       mysql:
