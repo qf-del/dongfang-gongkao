@@ -36,6 +36,7 @@
             登录 / 自动注册
           </el-button>
           <p class="tip">首次使用该邮箱会自动注册账号，验证码 5 分钟内有效。</p>
+          <p class="tip">只想报名、不想注册？<router-link to="/apply" class="plain-link">直接填报名表 →</router-link></p>
           <p class="tip admin-switch">
             <span @click="adminMode = true">管理员登录 →</span>
           </p>
@@ -157,6 +158,7 @@ const loginAsAdmin = async () => {
 .admin-switch { margin-top: 6px; text-align: right; }
 .admin-switch span { color: var(--brand); cursor: pointer; }
 .admin-switch span:hover { text-decoration: underline; }
+.plain-link { color: var(--brand); }
 
 @media (max-width: 900px) {
   .login-wrap { flex-direction: column; }

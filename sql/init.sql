@@ -47,7 +47,7 @@ CREATE TABLE email_code (
 -- ------------------------------------------------------------
 CREATE TABLE registration (
     id            BIGINT       NOT NULL AUTO_INCREMENT,
-    user_id       BIGINT       NOT NULL COMMENT '提交人',
+    user_id       BIGINT       NULL COMMENT '提交人；免登录公开报名为 NULL',
     real_name     VARCHAR(50)  NOT NULL COMMENT '真实姓名',
     student_no    VARCHAR(30)  NOT NULL COMMENT '学号',
     college       VARCHAR(80)  NOT NULL COMMENT '学院',

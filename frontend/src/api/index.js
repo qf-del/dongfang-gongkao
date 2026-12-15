@@ -12,7 +12,9 @@ export const authApi = {
 }
 
 export const publicApi = {
-  announcements: () => http.get('/public/announcements')
+  announcements: () => http.get('/public/announcements'),
+  summary: () => http.get('/public/summary'),
+  apply: (data) => http.post('/public/registrations', data)
 }
 
 export const practiceApi = {

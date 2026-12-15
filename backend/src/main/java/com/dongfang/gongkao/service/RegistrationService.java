@@ -38,22 +38,36 @@ public class RegistrationService {
 
     @Transactional
     public Registration submit(AuthUser user, RegistrationRequest req) {
-        Registration exist = registrationMapper.findByStudentNo(req.getStudentNo().trim());
-        if (exist != null && !exist.getUserId().equals(user.id())) {
-            throw new BusinessException("该学号已被其他账号提交报名，如有疑问请联系管理员");
-        }
-        if (exist != null && exist.getUserId().equals(user.id())) {
+        return doSubmit(user.id(), user.nickname(), req);
+    }
+
+    /**
+     * 公开报名页提交：无需登录，user_id 记为 NULL，审核人显示“访客自助报名”。
+     */
+    @Transactional
+    public Registration submitPublic(RegistrationRequest req) {
+        return doSubmit(null, "访客自助报名", req);
+    }
+
+    private Registration doSubmit(Long userId, String operator, RegistrationRequest req) {
+        String studentNo = req.getStudentNo().trim();
+        Registration exist = registrationMapper.findByStudentNo(studentNo);
+        if (exist != null) {
             if ("APPROVED".equals(exist.getStatus())) {
-                throw new BusinessException("您已报名成功，无需重复提交");
+                throw new BusinessException("该学号已报名成功，无需重复提交");
             }
             if ("PENDING".equals(exist.getStatus())) {
-                throw new BusinessException("报名已提交，正在审核中");
+                throw new BusinessException("该学号已提交报名，正在审核中");
+            }
+            // 已驳回：本人（已登录且是提交人）可重新提交，其他人需联系管理员
+            if (userId == null || !userId.equals(exist.getUserId())) {
+                throw new BusinessException("该学号已有报名记录，如有疑问请联系管理员");
             }
         }
         Registration entity = new Registration();
-        entity.setUserId(user.id());
+        entity.setUserId(userId);
         entity.setRealName(req.getRealName().trim());
-        entity.setStudentNo(req.getStudentNo().trim());
+        entity.setStudentNo(studentNo);
         entity.setCollege(req.getCollege().trim());
         entity.setMajor(req.getMajor().trim());
         entity.setGrade(req.getGrade().trim());
@@ -62,7 +76,7 @@ public class RegistrationService {
         entity.setTargetPost(req.getTargetPost().trim());
         entity.setRemark(req.getRemark());
         registrationMapper.insert(entity);
-        registrationMapper.insertAudit(entity.getId(), "NONE", "PENDING", user.nickname(), "学员提交报名");
+        registrationMapper.insertAudit(entity.getId(), "NONE", "PENDING", operator, "提交报名");
         return registrationMapper.findById(entity.getId());
     }
 

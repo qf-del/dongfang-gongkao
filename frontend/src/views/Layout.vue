@@ -52,10 +52,10 @@ const activeMenu = computed(() => route.path)
 const navItems = computed(() => {
   const base = [
     { path: '/home', label: '首页' },
-    { path: '/practice', label: '刷题训练' },
+    { path: '/registration', label: '报名' },
+    { path: '/practice', label: '刷题' },
     { path: '/wrong-book', label: '错题本' },
-    { path: '/my-stats', label: '学习数据' },
-    { path: '/registration', label: '考试报名' }
+    { path: '/my-stats', label: '学习数据' }
   ]
   if (!isAdmin.value) return base
   return base.concat([

@@ -90,4 +90,8 @@ public interface QuestionMapper {
     /** 按模块统计题目数量：看板用 */
     @Select("SELECT category AS name, COUNT(*) AS value FROM question WHERE status = 1 GROUP BY category")
     List<Map<String, Object>> countByCategory();
+
+    /** 启用状态题目总数：首页展示题库规模 */
+    @Select("SELECT COUNT(*) FROM question WHERE status = 1")
+    long countEnabled();
 }
