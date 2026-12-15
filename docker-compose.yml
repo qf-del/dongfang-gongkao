@@ -23,6 +23,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
 
   backend:
     build:
@@ -46,17 +47,18 @@ services:
       TZ: Asia/Shanghai
     ports:
       - "8090:8080"
+    restart: unless-stopped
 
   frontend:
-    image: nginx:1.27-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
     container_name: gongkao-frontend
     depends_on:
       - backend
-    volumes:
-      - ./frontend/dist:/usr/share/nginx/html:ro
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "8081:80"
+      - "${WEB_PORT:-8081}:80"
+    restart: unless-stopped
 
 volumes:
   mysql-data:
