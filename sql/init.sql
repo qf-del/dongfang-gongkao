@@ -166,3 +166,13 @@ INSERT INTO question (category, difficulty, stem, option_a, option_b, option_c, 
 
 INSERT INTO registration (user_id, real_name, student_no, college, major, grade, class_name, phone, target_post, remark, status)
 VALUES (2, '钱飞', '20240001', '信息工程学院', '计算机科学与技术', '2024级', '计科3班', '18388566649', '国考', '目标成都岗位', 'PENDING');
+
+-- ============================================================
+--  业务账号（application.yml 默认使用 gongkao / Gongkao@2026）
+--  若用 root 直连可忽略；脚本可重复执行
+-- ============================================================
+CREATE USER IF NOT EXISTS 'gongkao'@'localhost' IDENTIFIED BY 'Gongkao@2026';
+CREATE USER IF NOT EXISTS 'gongkao'@'%' IDENTIFIED BY 'Gongkao@2026';
+GRANT ALL PRIVILEGES ON dongfang_gongkao.* TO 'gongkao'@'localhost';
+GRANT ALL PRIVILEGES ON dongfang_gongkao.* TO 'gongkao'@'%';
+FLUSH PRIVILEGES;
