@@ -212,4 +212,12 @@ onMounted(async () => {
   .hero-title { font-size: 42px; }
   .entries, .lower { grid-template-columns: 1fr; }
 }
+/* responsive-3end */
+@media (max-width: 600px) {
+  .hero { gap: 16px; }
+  .hero-title { font-size: 30px; line-height: 1.28; }
+  .entries { gap: 10px; }
+  .lower { gap: 10px; }
+  .ann { font-size: 12.5px; }
+}
 </style>

@@ -57,4 +57,9 @@ onMounted(() => load(1))
 .head { display: flex; gap: 8px; margin-bottom: 8px; }
 .stem { font-size: 15px; line-height: 1.7; margin: 0 0 8px; }
 .opt { color: #4b5563; margin: 2px 0; font-size: 14px; }
+/* responsive-3end */
+@media (max-width: 767px) {
+  .stem { font-size: 14.5px; }
+  .opt { font-size: 13px; }
+}
 </style>

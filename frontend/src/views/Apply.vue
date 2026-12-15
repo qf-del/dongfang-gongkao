@@ -201,4 +201,12 @@ const submit = async () => {
   .form-card { padding: 20px 16px 24px; }
   .row2 { grid-template-columns: 1fr; gap: 0; }
 }
+/* responsive-3end */
+@media (max-width: 600px) {
+  .apply-main { padding: 6px 12px 26px; gap: 16px; }
+  .intro h1 { font-size: 26px; }
+  .intro h1 span { font-size: 18px; }
+  .form-card { padding: 16px 12px 20px; }
+  .foot { padding: 6px 12px 20px; }
+}
 </style>

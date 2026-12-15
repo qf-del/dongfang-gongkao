@@ -127,4 +127,17 @@ const logout = () => {
   .brand-sub { display: none; }
   .main { padding: 18px 14px 32px; }
 }
+/* responsive-3end */
+@media (max-width: 600px) {
+  .top-in { padding: 8px 12px 6px; gap: 6px; }
+  .brand-mark { width: 32px; height: 32px; font-size: 15px; border-radius: 9px; }
+  .brand-text { font-size: 17px; }
+  .nav { gap: 2px; }
+  .nav a { font-size: 12.5px; padding: 6px 10px; }
+  .top-cta { gap: 6px; margin-left: 0; }
+  .who { max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn { padding: 6px 12px; font-size: 12.5px; }
+  .main { padding: 14px 12px 26px; }
+  .foot { padding: 18px 12px 22px; font-size: 11.5px; }
+}
 </style>

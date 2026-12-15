@@ -190,4 +190,14 @@ onBeforeUnmount(() => clearTimeout(autoTimer))
 .option.disabled { opacity: .72; }
 .quiz-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .result-card { text-align: center; }
+/* responsive-3end */
+@media (max-width: 767px) {
+  .quiz-head { flex-wrap: wrap; gap: 6px; }
+  .progress, .score { margin-left: 0; font-size: 12px; }
+  .score { margin-left: 10px; }
+  .stem { font-size: 15.5px; margin-bottom: 12px; }
+  .option { padding: 10px 12px; gap: 10px; }
+  .option .key { width: 22px; height: 22px; font-size: 12.5px; }
+  .quiz-actions { gap: 8px; margin-top: 14px; }
+}
 </style>

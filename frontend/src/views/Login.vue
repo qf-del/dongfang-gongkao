@@ -233,4 +233,10 @@ const loginAsAdmin = async () => {
   .login-left h1 { font-size: 26px; }
   .login-box { width: 100%; padding: 20px 16px 40px; }
 }
+/* responsive-3end */
+@media (max-width: 600px) {
+  .login-left { padding: 26px 16px; }
+  .login-left h1 { font-size: 22px; }
+  .login-box { padding: 16px 12px 28px; }
+}
 </style>
