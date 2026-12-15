@@ -1,59 +1,70 @@
 <template>
-  <el-container class="layout">
-    <el-aside width="220px" class="aside">
-      <div class="brand">
-        <span class="dot"></span>
-        <div>
-          <div class="brand-name">东方公考</div>
-          <div class="brand-sub">杨林校区 · 备考系统</div>
+  <div class="shell">
+    <header class="top">
+      <div class="top-in">
+        <div class="brand" @click="router.push(isAdmin ? '/admin' : '/home')">
+          <div class="brand-mark">公</div>
+          <div>
+            <div class="brand-text">东方公考</div>
+            <div class="brand-sub">杨林校区 · 备考系统</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <router-link
+            v-for="item in navItems"
+            :key="item.path"
+            :to="item.path"
+            :class="{ on: activeMenu === item.path }"
+          >{{ item.label }}</router-link>
+        </nav>
+
+        <div class="top-cta">
+          <span class="who">
+            <span class="role-dot" :class="isAdmin ? 'is-admin' : ''"></span>
+            {{ user.nickname || '未登录' }}<i v-if="isAdmin">管理员</i>
+          </span>
+          <button class="btn btn-ghost" @click="logout">退出</button>
         </div>
       </div>
-      <el-menu :default-active="activeMenu" router class="menu" background-color="#16213e" text-color="#c8d2e6" active-text-color="#ffffff">
-        <el-menu-item index="/home"><el-icon><HomeFilled /></el-icon>首页</el-menu-item>
-        <el-menu-item index="/practice"><el-icon><EditPen /></el-icon>刷题训练</el-menu-item>
-        <el-menu-item index="/wrong-book"><el-icon><Notebook /></el-icon>我的错题本</el-menu-item>
-        <el-menu-item index="/my-stats"><el-icon><DataLine /></el-icon>我的学习数据</el-menu-item>
-        <el-menu-item index="/registration"><el-icon><Tickets /></el-icon>考试报名</el-menu-item>
-        <template v-if="isAdmin">
-          <div class="menu-group">管理后台</div>
-          <el-menu-item index="/admin"><el-icon><Odometer /></el-icon>数据看板</el-menu-item>
-          <el-menu-item index="/admin/registrations"><el-icon><Checked /></el-icon>报名审核</el-menu-item>
-          <el-menu-item index="/admin/students"><el-icon><User /></el-icon>学员管理</el-menu-item>
-          <el-menu-item index="/admin/questions"><el-icon><Files /></el-icon>题库管理</el-menu-item>
-        </template>
-      </el-menu>
-    </el-aside>
+    </header>
 
-    <el-container>
-      <el-header class="header">
-        <div class="crumb">{{ route.meta.title || '' }}</div>
-        <div class="right">
-          <el-tag :type="isAdmin ? 'danger' : 'success'" effect="plain" size="small">
-            {{ isAdmin ? '管理员' : '学员' }}
-          </el-tag>
-          <span class="nickname">{{ user.nickname }}</span>
-          <el-button link type="primary" @click="logout">退出</el-button>
-        </div>
-      </el-header>
-      <el-main class="main">
-        <router-view />
-      </el-main>
-    </el-container>
-  </el-container>
+    <main class="main">
+      <router-view />
+    </main>
+
+    <footer class="foot">
+      东方公考 · 杨林校区 ｜ 报名登记 · 行测刷题 · 学习数据 ｜ Spring Boot + Vue 3 前后端分离
+    </footer>
+  </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  HomeFilled, EditPen, Notebook, DataLine, Tickets, Odometer, Checked, User, Files
-} from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
 const user = JSON.parse(localStorage.getItem('gk_user') || '{}')
 const isAdmin = computed(() => user.role === 'ADMIN')
 const activeMenu = computed(() => route.path)
+
+const navItems = computed(() => {
+  const base = [
+    { path: '/home', label: '首页' },
+    { path: '/practice', label: '刷题训练' },
+    { path: '/wrong-book', label: '错题本' },
+    { path: '/my-stats', label: '学习数据' },
+    { path: '/registration', label: '考试报名' }
+  ]
+  if (!isAdmin.value) return base
+  return base.concat([
+    { path: '/admin', label: '数据看板' },
+    { path: '/admin/registrations', label: '报名审核' },
+    { path: '/admin/students', label: '学员管理' },
+    { path: '/admin/questions', label: '题库管理' }
+  ])
+})
 
 const logout = () => {
   localStorage.removeItem('gk_token')
@@ -63,20 +74,57 @@ const logout = () => {
 </script>
 
 <style scoped>
-.layout { height: 100vh; }
-.aside { background: #16213e; color: #fff; display: flex; flex-direction: column; }
-.brand { display: flex; gap: 10px; align-items: center; padding: 20px 18px; }
-.dot { width: 12px; height: 12px; border-radius: 50%; background: #4d8aff; box-shadow: 0 0 12px #4d8aff; }
-.brand-name { font-weight: 700; font-size: 16px; }
-.brand-sub { font-size: 11px; color: #8f9db8; }
-.menu { border-right: none; flex: 1; }
-.menu-group { padding: 18px 20px 6px; font-size: 11px; color: #6d7c99; letter-spacing: 1px; }
-.header {
-  background: #fff; display: flex; align-items: center; justify-content: space-between;
-  box-shadow: 0 1px 6px rgba(31, 41, 55, .06); z-index: 2;
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.top {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(246, 241, 230, .88);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-bottom: 1px solid rgba(231, 221, 203, .9);
 }
-.crumb { font-weight: 600; }
-.right { display: flex; align-items: center; gap: 12px; }
-.nickname { color: #4b5563; font-size: 14px; }
-.main { padding: 20px 24px; background: #f4f6fb; overflow-y: auto; }
+.top-in {
+  max-width: 1160px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; gap: 16px; height: 66px;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; cursor: pointer; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--brand); color: #fffdf8; font-family: var(--serif);
+  font-size: 17px; font-weight: 700; box-shadow: 0 8px 18px rgba(224, 74, 32, .22);
+}
+.brand-text { font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: .02em; }
+.brand-sub { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+
+.nav { display: flex; gap: 2px; margin-left: auto; }
+.nav a {
+  padding: 8px 13px; border-radius: 999px; color: var(--ink-soft);
+  font-size: 14px; transition: .18s; white-space: nowrap;
+}
+.nav a:hover { background: rgba(255, 253, 248, .72); color: var(--brand-deep); }
+.nav a.on { background: var(--brand-soft); color: var(--brand-deep); font-weight: 500; }
+
+.top-cta { display: flex; align-items: center; gap: 10px; margin-left: 8px; }
+.who { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-soft); }
+.who i { font-style: normal; font-size: 11.5px; color: var(--brand-deep); background: var(--brand-soft); padding: 1px 7px; border-radius: 999px; }
+.role-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.role-dot.is-admin { background: var(--brand); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--paper); color: var(--ink-soft); font-size: 13.5px; cursor: pointer; transition: .2s;
+}
+.btn:hover { border-color: var(--brand); color: var(--brand-deep); }
+
+.main { max-width: 1160px; width: 100%; margin: 0 auto; padding: 28px 24px 48px; flex: 1; }
+.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 26px 24px 34px; }
+
+@media (max-width: 900px) {
+  .top-in { flex-wrap: wrap; height: auto; padding: 9px 16px 7px; gap: 8px; }
+  .nav { order: 3; width: 100%; overflow-x: auto; margin-left: 0; gap: 4px; padding-bottom: 2px; }
+  .nav a { font-size: 13px; padding: 6px 11px; }
+  .top-cta { margin-left: auto; }
+  .brand-sub { display: none; }
+  .main { padding: 18px 14px 32px; }
+}
 </style>

@@ -1,47 +1,95 @@
+/* ===== 东方公考 · 杨林校区 设计变量（沿用旧版页面视觉）===== */
+:root {
+  --bg: #f6f1e6;
+  --paper: #fffdf8;
+  --ink: #17140f;
+  --ink-soft: #3d372e;
+  --muted: #8b8273;
+  --line: #e7ddcb;
+  --line-strong: #d8cbb4;
+  --brand: #e04a20;
+  --brand-deep: #b23a17;
+  --brand-soft: #fcebe3;
+  --accent: #0f6b60;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --shadow: 0 18px 44px rgba(46, 33, 20, .10);
+  --shadow-sm: 0 4px 16px rgba(46, 33, 20, .06);
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+
+  /* Element Plus 主色对齐旧版橙 */
+  --el-color-primary: #e04a20;
+  --el-color-primary-light-3: #e87a58;
+  --el-color-primary-light-5: #ef9c81;
+  --el-color-primary-light-7: #f6c0ac;
+  --el-color-primary-light-8: #fad3c4;
+  --el-color-primary-light-9: #fcebe3;
+  --el-color-primary-dark-2: #b23a17;
+  --el-border-radius-base: 10px;
+  --el-text-color-primary: #17140f;
+  --el-text-color-regular: #3d372e;
+  --el-text-color-secondary: #8b8273;
+  --el-border-color-lighter: #e7ddcb;
+  --el-fill-color-blank: #fffdf8;
+}
+
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
 body {
-  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  background: #f4f6fb;
-  color: #1f2937;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(circle at 8% 0%, #fdf8ee 0, transparent 46%),
+    radial-gradient(circle at 92% 2%, #fbeade 0, transparent 40%),
+    var(--bg);
+  background-attachment: fixed;
 }
+h1, h2, h3, .serif { font-family: var(--serif); }
+a { color: inherit; text-decoration: none; }
+
+/* ===== 卡片 / 标题 ===== */
 .page-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 20px 24px;
-  box-shadow: 0 2px 12px rgba(31, 41, 55, .06);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 26px;
+  box-shadow: var(--shadow-sm);
   margin-bottom: 18px;
 }
 .page-title {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  letter-spacing: .01em;
 }
-.page-sub {
-  color: #8a94a6;
-  font-size: 13px;
-  margin: 0 0 18px;
-}
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-}
+.page-sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+
+/* ===== 数据块 ===== */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
 .stat-box {
-  background: linear-gradient(135deg, #2f6fed, #5b8def);
-  color: #fff;
-  border-radius: 12px;
+  background: linear-gradient(135deg, #e04a20, #f07b4e);
+  color: #fffdf8;
+  border-radius: var(--radius-sm);
   padding: 18px 20px;
+  box-shadow: 0 10px 24px rgba(224, 74, 32, .18);
 }
-.stat-box.green { background: linear-gradient(135deg, #12a06a, #34c48b); }
-.stat-box.orange { background: linear-gradient(135deg, #e08b1b, #f0b34b); }
-.stat-box.purple { background: linear-gradient(135deg, #7a5cf0, #a08bff); }
-.stat-box .label { font-size: 13px; opacity: .88; }
-.stat-box .value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+.stat-box.green { background: linear-gradient(135deg, #0f6b60, #2f9488); box-shadow: 0 10px 24px rgba(15, 107, 96, .18); }
+.stat-box.orange { background: linear-gradient(135deg, #b8791f, #dfa04a); box-shadow: 0 10px 24px rgba(184, 121, 31, .18); }
+.stat-box.purple { background: linear-gradient(135deg, #6f4b8c, #9a76b5); box-shadow: 0 10px 24px rgba(111, 75, 140, .18); }
+.stat-box .label { font-size: 13px; opacity: .9; }
+.stat-box .value { font-family: var(--serif); font-size: 27px; font-weight: 700; margin-top: 6px; }
 .chart { width: 100%; height: 300px; }
+
+/* ===== Element Plus 细节调性 ===== */
+.el-card { border-radius: var(--radius) !important; border-color: var(--line) !important; background: var(--paper) !important; }
+.el-table { --el-table-border-color: var(--line); --el-table-header-bg-color: #faf5ea; --el-table-row-hover-bg-color: #fdf8ee; }
+.el-table th.el-table__cell { background: #faf5ea !important; color: var(--ink-soft); font-weight: 600; }
+.el-button { font-weight: 500; }
+.el-button--primary { box-shadow: 0 8px 18px rgba(224, 74, 32, .22); }
+.el-tag { border-radius: 999px; }
