@@ -27,3 +27,4 @@ application-local.yml
 *.log
 logs/
 data/
+frontend/dist.tar.gz

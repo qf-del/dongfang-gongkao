@@ -17,6 +17,10 @@ public interface UserMapper {
     @Select("SELECT * FROM sys_user WHERE id = #{id}")
     User findById(Long id);
 
+    /** 手机号验证码登录用：按手机号取最近注册的账号 */
+    @Select("SELECT * FROM sys_user WHERE phone = #{phone} ORDER BY id ASC LIMIT 1")
+    User findByPhone(String phone);
+
     @Insert("INSERT INTO sys_user(email, nickname, phone, password, role, status) "
             + "VALUES(#{email}, #{nickname}, #{phone}, #{password}, #{role}, 1)")
     @Options(useGeneratedKeys = true, keyProperty = "id")

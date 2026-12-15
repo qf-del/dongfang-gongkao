@@ -283,3 +283,15 @@ tar czf - -C frontend/dist . | ssh root@<IP> "mkdir -p /root/gongkao/dist && tar
 # 服务器
 cd /root/gongkao && docker compose -f docker-compose.prod.yml up -d
 ```
+### 登录方式（三选一）
+
+| 方式 | 说明 |
+| --- | --- |
+| 手机号 + 短信验证码 | 手机号首次登录自动建号；未配置阿里云短信时为演示模式，验证码直接显示在页面上 |
+| 邮箱 + 验证码 | 未配置 SMTP 时为演示模式；配置 `MAIL_HOST/MAIL_USER/MAIL_PASSWORD` 后真实发信 |
+| 管理口令 | 只有管理员入口用，口令 `20242122129` |
+
+接入真实短信：在 `application.yml`（或环境变量）里配置 `app.sms.enabled=true`、`app.sms.access-key-id`、`app.sms.access-key-secret`、`app.sms.sign-name`、`app.sms.template-code`，即通过阿里云短信 OpenAPI（REST 直接签名，未引入 SDK）发送；短信表为 `sms_code`。
+
+> 注意：替换服务器上的 `dist/` 后需要 `docker compose up -d --force-recreate frontend`，
+> 因为 bind mount 绑定的是旧目录 inode，只替换内容不重建容器会导致 nginx 读到空目录（页面 500）。

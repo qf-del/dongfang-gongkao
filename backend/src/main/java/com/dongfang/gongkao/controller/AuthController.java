@@ -30,6 +30,19 @@ public class AuthController {
         return ApiResponse.ok("验证码已发送", authService.sendCode(request.getEmail(), scene));
     }
 
+    /** 发送短信验证码（未接入真实短信通道时为演示模式，验证码直接回显） */
+    @PostMapping("/send-sms-code")
+    public ApiResponse<Map<String, Object>> sendSmsCode(@Valid @RequestBody SendSmsCodeRequest request) {
+        String scene = request.getScene() == null ? "LOGIN" : request.getScene().toUpperCase();
+        return ApiResponse.ok("验证码已发送", authService.sendSmsCode(request.getPhone(), scene));
+    }
+
+    /** 手机号 + 短信验证码登录（手机号首次登录自动创建学员账号） */
+    @PostMapping("/login/phone")
+    public ApiResponse<LoginResult> loginByPhone(@Valid @RequestBody SmsLoginRequest request) {
+        return ApiResponse.ok("登录成功", authService.loginByPhone(request));
+    }
+
     /** 邮箱验证码登录（未注册邮箱自动创建学员账号） */
     @PostMapping("/login/email")
     public ApiResponse<LoginResult> loginByEmail(@Valid @RequestBody EmailLoginRequest request) {

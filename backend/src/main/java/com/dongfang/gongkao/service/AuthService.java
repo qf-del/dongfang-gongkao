@@ -3,6 +3,7 @@ package com.dongfang.gongkao.service;
 import com.dongfang.gongkao.common.BusinessException;
 import com.dongfang.gongkao.dto.*;
 import com.dongfang.gongkao.entity.EmailCode;
+import com.dongfang.gongkao.entity.SmsCode;
 import com.dongfang.gongkao.entity.User;
 import com.dongfang.gongkao.mapper.UserMapper;
 import com.dongfang.gongkao.security.JwtUtil;
@@ -32,20 +33,26 @@ public class AuthService {
 
     private final UserMapper userMapper;
     private final com.dongfang.gongkao.mapper.EmailCodeMapper emailCodeMapper;
+    private final com.dongfang.gongkao.mapper.SmsCodeMapper smsCodeMapper;
     private final EmailService emailService;
+    private final SmsService smsService;
     private final JwtUtil jwtUtil;
     private final String adminGate;
     private final String adminEmail;
 
     public AuthService(UserMapper userMapper,
                        com.dongfang.gongkao.mapper.EmailCodeMapper emailCodeMapper,
+                       com.dongfang.gongkao.mapper.SmsCodeMapper smsCodeMapper,
                        EmailService emailService,
+                       SmsService smsService,
                        JwtUtil jwtUtil,
                        @Value("${app.admin.gate:20242122129}") String adminGate,
                        @Value("${app.admin.email:admin@dongfang.com}") String adminEmail) {
         this.userMapper = userMapper;
         this.emailCodeMapper = emailCodeMapper;
+        this.smsCodeMapper = smsCodeMapper;
         this.emailService = emailService;
+        this.smsService = smsService;
         this.jwtUtil = jwtUtil;
         this.adminGate = adminGate;
         this.adminEmail = adminEmail;
@@ -79,6 +86,62 @@ public class AuthService {
             data.put("demoCode", code);
         }
         return data;
+    }
+
+    /** 发送短信验证码（同一手机号 60 秒内只允许一次） */
+    public Map<String, Object> sendSmsCode(String phone, String scene) {
+        String normalized = phone.trim();
+        SmsCode last = smsCodeMapper.findLatest(normalized, scene);
+        if (last != null && last.getCreatedAt() != null
+                && last.getCreatedAt().plusSeconds(RESEND_SECONDS).isAfter(LocalDateTime.now())) {
+            throw new BusinessException("验证码发送过于频繁，请 60 秒后再试");
+        }
+        smsCodeMapper.purgeOld();
+
+        String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+        SmsCode entity = new SmsCode();
+        entity.setPhone(normalized);
+        entity.setCode(code);
+        entity.setScene(scene);
+        entity.setExpireAt(LocalDateTime.now().plusMinutes(CODE_TTL_MINUTES));
+        smsCodeMapper.insert(entity);
+
+        boolean real = smsService.sendLoginCode(normalized, code);
+        Map<String, Object> data = new HashMap<>();
+        data.put("expireIn", CODE_TTL_MINUTES * 60);
+        data.put("mode", real ? "aliyun-sms" : "demo");
+        if (!real) {
+            // 演示模式方便本地/答辩展示；接入真实短信通道后不会回传验证码
+            data.put("demoCode", code);
+        }
+        return data;
+    }
+
+    /** 手机号验证码登录：手机号首次登录自动创建学员账号 */
+    @Transactional
+    public LoginResult loginByPhone(SmsLoginRequest request) {
+        String phone = request.getPhone().trim();
+        SmsCode code = smsCodeMapper.findValid(phone, "LOGIN", request.getCode());
+        if (code == null) {
+            throw new BusinessException("验证码错误或已过期");
+        }
+        smsCodeMapper.markUsed(code.getId());
+
+        User user = userMapper.findByPhone(phone);
+        if (user == null) {
+            user = new User();
+            // sys_user.email 是非空唯一列，手机号用户用占位邮箱占位，避免与真实邮箱冲突
+            user.setEmail(phone + "@sms.dongfang.com");
+            user.setNickname(request.getNickname() == null || request.getNickname().isBlank()
+                    ? "学员" + phone.substring(phone.length() - 4) : request.getNickname().trim());
+            user.setPhone(phone);
+            user.setRole("STUDENT");
+            userMapper.insert(user);
+            log.info("手机验证码首次登录，自动创建学员账号: {}", phone);
+        }
+        ensureEnabled(user);
+        userMapper.touchLogin(user.getId());
+        return issue(user);
     }
 
     /** 邮箱验证码登录：邮箱首次登录自动创建学员账号 */

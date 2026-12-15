@@ -2,6 +2,8 @@ import http from './http'
 
 export const authApi = {
   sendCode: (email, scene = 'LOGIN') => http.post('/auth/send-code', { email, scene }),
+  sendSmsCode: (phone, scene = 'LOGIN') => http.post('/auth/send-sms-code', { phone, scene }),
+  loginByPhone: (data) => http.post('/auth/login/phone', data),
   loginByEmail: (data) => http.post('/auth/login/email', data),
   loginByPassword: (data) => http.post('/auth/login/password', data),
   // 管理后台入口：只需要管理口令，后端校验后签发 ADMIN 角色 token

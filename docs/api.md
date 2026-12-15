@@ -47,7 +47,30 @@ Authorization: Bearer <token>
 * 响应 `data`：`{ "expireIn": 300, "mode": "smtp|console", "demoCode": "123456" }`
   * `mode=console` 表示未配置 SMTP，验证码只输出到后端控制台（`demoCode` 仅在该模式下返回）
 
-### 1.2 验证码登录（未注册自动创建学员）
+### 1.2 发送短信验证码
+
+`POST /api/auth/send-sms-code`
+
+```json
+{ "phone": "13900001111", "scene": "LOGIN" }
+```
+
+* 同一手机号 60 秒内只允许发送一次；验证码 5 分钟有效、一次性使用
+* 响应 `data`：`{ "expireIn": 300, "mode": "aliyun-sms|demo", "demoCode": "123456" }`
+  * `mode=demo` 表示未配置阿里云短信（`app.sms.*`），验证码只打印到后端日志并在该模式下回显
+  * 配置好后端 `app.sms.enabled/access-key-id/access-key-secret/sign-name/template-code` 即走阿里云短信 OpenAPI（REST 直接签名，未引入 SDK）
+
+### 1.3 手机号验证码登录（手机号首次登录自动创建学员）
+
+`POST /api/auth/login/phone`
+
+```json
+{ "phone": "13900001111", "code": "123456", "nickname": "可选昵称" }
+```
+
+* 响应 `data` 与邮箱登录一致；手机号用户在 `sys_user.email` 中占位为 `<手机号>@sms.dongfang.com`
+
+### 1.4 验证码登录（未注册自动创建学员）
 
 `POST /api/auth/login/email`
 
@@ -61,7 +84,7 @@ Authorization: Bearer <token>
 { "token": "eyJ...", "userId": 3, "email": "newuser@qq.com", "nickname": "newuser", "role": "STUDENT", "expireIn": 86400 }
 ```
 
-### 1.3 账号密码登录
+### 1.5 账号密码登录
 
 `POST /api/auth/login/password`
 
@@ -69,7 +92,7 @@ Authorization: Bearer <token>
 { "email": "admin@dongfang.com", "password": "Admin@123" }
 ```
 
-### 1.4 注册
+### 1.6 注册
 
 `POST /api/auth/register`
 
@@ -77,11 +100,11 @@ Authorization: Bearer <token>
 { "email": "a@b.com", "nickname": "钱飞", "phone": "18388566649", "password": "123456", "code": "654321" }
 ```
 
-### 1.5 当前登录用户
+### 1.7 当前登录用户
 
 `GET /api/auth/me` → `{ "id": 1, "email": "...", "nickname": "...", "role": "ADMIN" }`
 
-### 1.6 修改资料
+### 1.8 修改资料
 
 `PUT /api/auth/profile`，body：`{ "nickname": "新昵称", "phone": "18388566649" }`
 

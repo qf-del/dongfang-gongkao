@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="东方公考">
+  <defs>
+    <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0703f"/>
+      <stop offset="1" stop-color="#b23a17"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="url(#brandGrad)"/>
+  <circle cx="64" cy="38" r="40" fill="#ffffff" opacity="0.10"/>
+  <text x="64" y="66" text-anchor="middle" dominant-baseline="central"
+        font-family="'Noto Serif SC','Source Han Serif SC','Songti SC','SimSun',serif"
+        font-size="68" font-weight="700" fill="#fffdf8">公</text>
+  <path d="M40 100h48" stroke="#fffdf8" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -46,6 +46,21 @@ CREATE TABLE email_code (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '邮箱验证码表';
 
 -- ------------------------------------------------------------
+-- 短信验证码表（手机号验证码登录）
+-- ------------------------------------------------------------
+CREATE TABLE sms_code (
+    id         BIGINT      NOT NULL AUTO_INCREMENT,
+    phone      VARCHAR(20)  NOT NULL COMMENT '接收手机号',
+    code       VARCHAR(10)  NOT NULL COMMENT '6 位验证码',
+    scene      VARCHAR(20)  NOT NULL DEFAULT 'LOGIN' COMMENT '场景：LOGIN 登录',
+    expire_at  DATETIME     NOT NULL COMMENT '过期时间',
+    used       TINYINT      NOT NULL DEFAULT 0 COMMENT '是否已使用：1 已用',
+    created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_phone_scene (phone, scene, used)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '短信验证码表';
+
+-- ------------------------------------------------------------
 -- 3. 报名表（核心业务：待审核 → 通过 / 驳回 状态流转）
 -- ------------------------------------------------------------
 CREATE TABLE registration (
