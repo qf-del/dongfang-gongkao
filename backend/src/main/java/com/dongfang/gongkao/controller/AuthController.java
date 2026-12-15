@@ -42,6 +42,12 @@ public class AuthController {
         return ApiResponse.ok("登录成功", authService.loginByPassword(request));
     }
 
+    /** 管理后台入口登录：只校验管理口令，通过后即获得 ADMIN 权限 */
+    @PostMapping("/login/admin")
+    public ApiResponse<LoginResult> loginAsAdmin(@Valid @RequestBody AdminLoginRequest request) {
+        return ApiResponse.ok("已进入管理后台", authService.loginAsAdmin(request));
+    }
+
     /** 注册 */
     @PostMapping("/register")
     public ApiResponse<LoginResult> register(@Valid @RequestBody RegisterRequest request) {

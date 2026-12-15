@@ -10,6 +10,7 @@ import com.dongfang.gongkao.security.AuthUser;
 import com.dongfang.gongkao.security.PasswordUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,15 +34,21 @@ public class AuthService {
     private final com.dongfang.gongkao.mapper.EmailCodeMapper emailCodeMapper;
     private final EmailService emailService;
     private final JwtUtil jwtUtil;
+    private final String adminGate;
+    private final String adminEmail;
 
     public AuthService(UserMapper userMapper,
                        com.dongfang.gongkao.mapper.EmailCodeMapper emailCodeMapper,
                        EmailService emailService,
-                       JwtUtil jwtUtil) {
+                       JwtUtil jwtUtil,
+                       @Value("${app.admin.gate:20242122129}") String adminGate,
+                       @Value("${app.admin.email:admin@dongfang.com}") String adminEmail) {
         this.userMapper = userMapper;
         this.emailCodeMapper = emailCodeMapper;
         this.emailService = emailService;
         this.jwtUtil = jwtUtil;
+        this.adminGate = adminGate;
+        this.adminEmail = adminEmail;
     }
 
     /** 发送验证码（同一邮箱 60 秒内只允许一次） */
@@ -77,8 +84,30 @@ public class AuthService {
     /** 邮箱验证码登录：邮箱首次登录自动创建学员账号 */
     @Transactional
     public LoginResult loginByEmail(EmailLoginRequest request) {
-        String email = request.getEmail().trim().toLowerCase();
-        EmailCode code = emailCodeMapper.findValid(email, "LOGIN", request.getCode());
+        return loginByEmailWithRole(request.getEmail(), request.getCode(), request.getNickname(), null);
+    }
+
+    /**
+     * 管理后台入口登录：只校验管理口令，通过后以系统管理员账号签发 ADMIN token。
+     */
+    @Transactional
+    public LoginResult loginAsAdmin(AdminLoginRequest request) {
+        if (request.getGateCode() == null || !adminGate.equals(request.getGateCode().trim())) {
+            throw new BusinessException(403, "管理口令不正确");
+        }
+        User admin = userMapper.findByEmail(adminEmail);
+        if (admin == null) {
+            throw new BusinessException(500, "系统管理员账号不存在，请先执行 sql/init.sql");
+        }
+        ensureEnabled(admin);
+        userMapper.touchLogin(admin.getId());
+        log.info("管理后台口令登录成功: {}", admin.getEmail());
+        return issue(admin, "ADMIN");
+    }
+
+    private LoginResult loginByEmailWithRole(String rawEmail, String rawCode, String nickname, String roleOverride) {
+        String email = rawEmail.trim().toLowerCase();
+        EmailCode code = emailCodeMapper.findValid(email, "LOGIN", rawCode);
         if (code == null) {
             throw new BusinessException("验证码错误或已过期");
         }
@@ -87,15 +116,15 @@ public class AuthService {
         if (user == null) {
             user = new User();
             user.setEmail(email);
-            user.setNickname(request.getNickname() == null || request.getNickname().isBlank()
-                    ? email.substring(0, email.indexOf('@')) : request.getNickname().trim());
+            user.setNickname(nickname == null || nickname.isBlank()
+                    ? email.substring(0, email.indexOf('@')) : nickname.trim());
             user.setRole("STUDENT");
             userMapper.insert(user);
             log.info("邮箱验证码首次登录，自动创建学员账号: {}", email);
         }
         ensureEnabled(user);
         userMapper.touchLogin(user.getId());
-        return issue(user);
+        return issue(user, roleOverride == null ? user.getRole() : roleOverride);
     }
 
     public LoginResult loginByPassword(PasswordLoginRequest request) {
@@ -144,8 +173,12 @@ public class AuthService {
     }
 
     private LoginResult issue(User user) {
-        String token = jwtUtil.generate(user.getId(), user.getEmail(), user.getNickname(), user.getRole());
-        return new LoginResult(token, user.getId(), user.getEmail(), user.getNickname(), user.getRole(),
+        return issue(user, user.getRole());
+    }
+
+    private LoginResult issue(User user, String role) {
+        String token = jwtUtil.generate(user.getId(), user.getEmail(), user.getNickname(), role);
+        return new LoginResult(token, user.getId(), user.getEmail(), user.getNickname(), role,
                 jwtUtil.getExpireMillis() / 1000);
     }
 }

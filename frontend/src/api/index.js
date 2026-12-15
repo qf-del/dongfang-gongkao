@@ -4,6 +4,8 @@ export const authApi = {
   sendCode: (email, scene = 'LOGIN') => http.post('/auth/send-code', { email, scene }),
   loginByEmail: (data) => http.post('/auth/login/email', data),
   loginByPassword: (data) => http.post('/auth/login/password', data),
+  // 管理后台入口：只需要管理口令，后端校验后签发 ADMIN 角色 token
+  loginAsAdmin: (data) => http.post('/auth/login/admin', data),
   register: (data) => http.post('/auth/register', data),
   me: () => http.get('/auth/me'),
   updateProfile: (data) => http.put('/auth/profile', data)

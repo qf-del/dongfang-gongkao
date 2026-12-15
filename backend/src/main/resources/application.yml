@@ -51,6 +51,11 @@ app:
     expire-hours: ${JWT_EXPIRE_HOURS:24}
   mail:
     from-name: ${MAIL_FROM_NAME:东方公考 · 杨林校区}
+  admin:
+    # 管理后台入口口令，可用环境变量 ADMIN_GATE 覆盖
+    gate: ${ADMIN_GATE:20242122129}
+    # 口令登录后使用的系统管理员账号
+    email: ${ADMIN_ACCOUNT:admin@dongfang.com}
 
 logging:
   level:

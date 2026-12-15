@@ -14,9 +14,10 @@
     <div class="login-box">
       <el-card shadow="never">
         <img src="../assets/mail-icon.jpg" alt="邮箱登录" class="box-badge" />
-        <h2 class="box-title">登录 / 注册</h2>
+        <h2 class="box-title">{{ adminMode ? '管理后台' : '登录 / 注册' }}</h2>
 
-        <el-form v-if="!pwdMode" :model="emailForm" label-position="top" @submit.prevent>
+        <!-- 学员入口：邮箱 + 验证码 -->
+        <el-form v-if="!adminMode" :model="emailForm" label-position="top" @submit.prevent>
           <el-form-item label="邮箱">
             <el-input v-model="emailForm.email" placeholder="请输入常用邮箱，如 xxx@qq.com" clearable size="large" />
           </el-form-item>
@@ -36,45 +37,25 @@
           </el-button>
           <p class="tip">首次使用该邮箱会自动注册账号，验证码 5 分钟内有效。</p>
           <p class="tip admin-switch">
-            <span @click="openAdminGate">管理员密码登录 →</span>
+            <span @click="adminMode = true">管理员登录 →</span>
           </p>
         </el-form>
 
-        <el-form v-else :model="pwdForm" label-position="top" @submit.prevent>
-          <p class="gate-tip">口令已通过，进入管理后台登录</p>
-          <el-form-item label="管理员邮箱">
-            <el-input v-model="pwdForm.email" placeholder="admin@dongfang.com" size="large" />
+        <!-- 管理入口：只需要管理口令 -->
+        <el-form v-else :model="adminForm" label-position="top" @submit.prevent>
+          <el-form-item label="管理口令">
+            <el-input v-model="adminForm.gateCode" type="password" show-password size="large"
+                      placeholder="请输入管理口令" @keyup.enter="loginAsAdmin" />
           </el-form-item>
-          <el-form-item label="密码">
-            <el-input v-model="pwdForm.password" type="password" show-password placeholder="请输入密码" size="large" @keyup.enter="loginByPassword" />
-          </el-form-item>
-          <el-button type="primary" size="large" style="width:100%" :loading="loading" @click="loginByPassword">
+          <el-button type="primary" size="large" style="width:100%" :loading="loading" @click="loginAsAdmin">
             进入管理后台
           </el-button>
-          <p class="tip">
-            演示账号：管理员 admin@dongfang.com / Admin@123
-          </p>
+          <p class="tip">口令由服务端校验，验证通过后本次会话获得管理员权限。</p>
           <p class="tip admin-switch">
-            <span @click="backToEmail">← 返回邮箱验证码登录</span>
+            <span @click="backToEmail">← 返回学员登录</span>
           </p>
         </el-form>
       </el-card>
-
-      <el-dialog v-model="gateOpen" title="管理后台口令" width="380px" align-center :close-on-click-modal="false">
-        <p class="tip" style="margin-top:0">进入管理后台前需先输入口令。</p>
-        <el-input
-          v-model="gateCode"
-          type="password"
-          show-password
-          size="large"
-          placeholder="请输入口令"
-          @keyup.enter="confirmGate"
-        />
-        <template #footer>
-          <el-button @click="gateOpen = false">取消</el-button>
-          <el-button type="primary" @click="confirmGate">确认</el-button>
-        </template>
-      </el-dialog>
     </div>
   </div>
 </template>
@@ -87,19 +68,13 @@ import { authApi } from '../api'
 
 const router = useRouter()
 const route = useRoute()
-const pwdMode = ref(false)
+const adminMode = ref(false)
 const loading = ref(false)
 const countdown = ref(0)
 const demoCode = ref('')
 
-// 管理后台口令（前端校验，仅作入口隔离；真正的权限由后端 JWT + 角色拦截器保证）
-const ADMIN_GATE = 'dongfang2026'
-const gateOpen = ref(false)
-const gateCode = ref('')
-const gatePassed = ref(false)
-
 const emailForm = reactive({ email: '', code: '' })
-const pwdForm = reactive({ email: 'admin@dongfang.com', password: '' })
+const adminForm = reactive({ gateCode: '' })
 
 const saveLogin = (data) => {
   localStorage.setItem('gk_token', data.token)
@@ -127,30 +102,9 @@ const sendCode = async (scene) => {
   }, 1000)
 }
 
-const openAdminGate = () => {
-  if (gatePassed.value) {
-    pwdMode.value = true
-    return
-  }
-  gateCode.value = ''
-  gateOpen.value = true
-}
-
-const confirmGate = () => {
-  if (!gateCode.value) return ElMessage.warning('请输入口令')
-  if (gateCode.value !== ADMIN_GATE) {
-    gateCode.value = ''
-    return ElMessage.error('口令不正确')
-  }
-  gatePassed.value = true
-  gateOpen.value = false
-  pwdMode.value = true
-}
-
 const backToEmail = () => {
-  pwdMode.value = false
-  gatePassed.value = false
-  pwdForm.password = ''
+  adminMode.value = false
+  adminForm.gateCode = ''
 }
 
 const loginByEmail = async () => {
@@ -164,11 +118,11 @@ const loginByEmail = async () => {
   }
 }
 
-const loginByPassword = async () => {
-  if (!pwdForm.email || !pwdForm.password) return ElMessage.warning('邮箱和密码都要填')
+const loginAsAdmin = async () => {
+  if (!adminForm.gateCode) return ElMessage.warning('请输入管理口令')
   loading.value = true
   try {
-    const res = await authApi.loginByPassword(pwdForm)
+    const res = await authApi.loginAsAdmin({ gateCode: adminForm.gateCode })
     afterLogin(res.data)
   } finally {
     loading.value = false
@@ -190,12 +144,6 @@ const loginByPassword = async () => {
   width: 64px; height: 64px; border-radius: 16px; margin-bottom: 24px;
   box-shadow: 0 10px 24px rgba(46, 33, 20, .16);
 }
-.mark-inline {
-  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  background: var(--brand); color: #fffdf8; font-family: var(--serif);
-  font-size: 18px; font-weight: 700; margin: 0 auto 12px;
-  box-shadow: 0 8px 18px rgba(224, 74, 32, .24);
-}
 .box-badge {
   width: 54px; height: 54px; border-radius: 14px; display: block;
   margin: 0 auto 10px; box-shadow: 0 8px 20px rgba(46, 33, 20, .14);
@@ -207,11 +155,13 @@ const loginByPassword = async () => {
 .box-title { font-family: var(--serif); margin: 0 0 14px; font-size: 22px; text-align: center; }
 .tip { color: var(--muted); font-size: 12px; line-height: 1.7; margin-top: 14px; }
 .admin-switch { margin-top: 6px; text-align: right; }
-.gate-tip { margin: 0 0 12px; font-size: 12.5px; color: var(--accent); background: #eaf4f2; border-radius: 999px; padding: 5px 12px; display: inline-block; }
-.admin-switch span { cursor: pointer; color: var(--muted); }
-.admin-switch span:hover { color: var(--brand); }
+.admin-switch span { color: var(--brand); cursor: pointer; }
+.admin-switch span:hover { text-decoration: underline; }
+
 @media (max-width: 900px) {
-  .login-left { display: none; }
-  .login-box { width: 100%; }
+  .login-wrap { flex-direction: column; }
+  .login-left { padding: 36px 24px; border-right: none; border-bottom: 1px solid var(--line); }
+  .login-left h1 { font-size: 26px; }
+  .login-box { width: 100%; padding: 20px 16px 40px; }
 }
 </style>
