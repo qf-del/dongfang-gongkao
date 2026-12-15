@@ -1,0 +1,62 @@
+# 一键启动：MySQL 8 + Spring Boot 后端 + Nginx 前端
+# 使用：docker compose up -d --build   →  访问 http://localhost:8081
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: gongkao-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: dongfang_gongkao
+      MYSQL_USER: gongkao
+      MYSQL_PASSWORD: Gongkao@2026
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gongkao-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: dongfang_gongkao
+      DB_USER: gongkao
+      DB_PASSWORD: Gongkao@2026
+      JWT_SECRET: please-change-this-secret-in-production-0123456789
+      MAIL_HOST: ""
+      MAIL_USER: ""
+      MAIL_PASSWORD: ""
+      TZ: Asia/Shanghai
+    ports:
+      - "8090:8080"
+
+  frontend:
+    image: nginx:1.27-alpine
+    container_name: gongkao-frontend
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8081:80"
+
+volumes:
+  mysql-data:
