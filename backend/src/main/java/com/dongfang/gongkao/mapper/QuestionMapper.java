@@ -16,14 +16,14 @@ public interface QuestionMapper {
     Question findById(Long id);
 
     @Insert("""
-            INSERT INTO question(category, sub_category, difficulty, stem, option_a, option_b, option_c, option_d, answer, analysis, status)
-            VALUES(#{category}, #{subCategory}, #{difficulty}, #{stem}, #{optionA}, #{optionB}, #{optionC}, #{optionD}, #{answer}, #{analysis}, 1)
+            INSERT INTO question(category, sub_category, image, difficulty, stem, option_a, option_b, option_c, option_d, answer, analysis, status)
+            VALUES(#{category}, #{subCategory}, #{image}, #{difficulty}, #{stem}, #{optionA}, #{optionB}, #{optionC}, #{optionD}, #{answer}, #{analysis}, 1)
             """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Question question);
 
     @Update("""
-            UPDATE question SET category = #{category}, sub_category = #{subCategory}, difficulty = #{difficulty}, stem = #{stem},
+            UPDATE question SET category = #{category}, sub_category = #{subCategory}, image = #{image}, difficulty = #{difficulty}, stem = #{stem},
                 option_a = #{optionA}, option_b = #{optionB}, option_c = #{optionC}, option_d = #{optionD},
                 answer = #{answer}, analysis = #{analysis}, status = #{status}
             WHERE id = #{id}
@@ -106,4 +106,5 @@ public interface QuestionMapper {
     @Select("SELECT COUNT(*) FROM question WHERE status = 1")
     long countEnabled();
 }
+
 

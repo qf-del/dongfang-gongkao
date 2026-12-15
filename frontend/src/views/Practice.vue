@@ -29,8 +29,8 @@
       </div>
 
       <div class="hero-btns">
-        <button class="hb solid" @click="startQuiz(null)">继续刷题</button>
-        <button class="hb ghost" @click="startQuiz(null, null, 10, true)">模拟考试</button>
+        <button class="hb solid" :disabled="quizLoading" @click="continueQuiz">继续刷题</button>
+        <button class="hb ghost" :disabled="quizLoading" @click="startQuiz(null, null, 10, true)">模拟考试</button>
       </div>
       <div class="pk-row">
         <button class="pk-btn" @click="pkVisible = true">⚔️ 多人对战 PK（3~5 人）</button>
@@ -40,12 +40,13 @@
     <!-- 答题区 -->
     <section v-if="queue.length" class="quiz-card">
       <div class="quiz-head">
-        <el-tag effect="plain">{{ current.category }}</el-tag>
+        <el-tag effect="plain">{{ activeLabel }}</el-tag>
         <span class="progress">第 {{ idx + 1 }} / {{ queue.length }} 题</span>
         <span class="score">本组答对 {{ correctCount }} 题</span>
       </div>
       <el-progress :percentage="Math.round(((idx + 1) / queue.length) * 100)" :show-text="false" style="margin:10px 0 16px" />
       <h3 class="stem">{{ current.stem }}</h3>
+      <img v-if="current.image" class="q-img" :src="current.image" alt="题目图形" />
       <div class="options">
         <div v-for="opt in options" :key="opt.key" class="option" :class="optionClass(opt.key)" @click="choose(opt.key)">
           <span class="key">{{ opt.key }}</span>
@@ -123,7 +124,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { pkApi, practiceApi } from '../api'
@@ -143,6 +144,9 @@ const lastCount = ref(0)
 const lastAccuracy = ref(0)
 
 const openCat = ref('')
+const quizLoading = ref(false)
+const lastPick = ref({ category: null, sub: null })
+const activeLabel = ref('')
 const pkVisible = ref(false)
 const pkLoading = ref(false)
 const joinCode = ref('')
@@ -163,14 +167,23 @@ const current = computed(() => queue.value[idx.value] || {})
 const options = computed(() => {
   const q = current.value
   if (!q || !q.stem) return []
-  return [
+  const list = [
     { key: 'A', text: q.optionA },
     { key: 'B', text: q.optionB },
     { key: 'C', text: q.optionC },
     { key: 'D', text: q.optionD }
-  ].filter((o) => o.text)
+  ]
+  const filled = list.filter((o) => o.text && o.text.trim())
+  if (filled.length) return filled
+  // 图形推理题：选项在图里，给出四个可点的图形按钮
+  if (q.image) return ['A', 'B', 'C', 'D'].map((k) => ({ key: k, text: `图 ${k}` }))
+  return []
 })
 
+const continueQuiz = () => {
+  const { category, sub } = lastPick.value
+  startQuiz(category, sub)
+}
 const toggle = (cat) => { openCat.value = openCat.value === cat ? '' : cat }
 const descOf = (c) =>
   ({
@@ -200,17 +213,31 @@ const loadModules = async () => {
 }
 
 const startQuiz = async (category, sub = null, limit = 5, timed = false) => {
-  const res = await practiceApi.questions({ category: category || undefined, sub: sub || undefined, limit })
-  const list = res.data || []
-  if (!list.length) return ElMessage.warning('该模块暂无题目')
-  queue.value = list
-  idx.value = 0
-  correctCount.value = 0
-  feedback.value = null
-  finished.value = false
-  startedAt.value = Date.now()
-  if (timed) ElMessage.info(`模拟考试开始：${list.length} 题，请连续作答`)
-  setTimeout(() => document.querySelector('.quiz-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
+  if (quizLoading.value) return
+  quizLoading.value = true
+  try {
+    const res = await practiceApi.questions({ category: category || undefined, sub: sub || undefined, limit })
+    const list = res.data || []
+    if (!list.length) {
+      ElMessage.warning(sub ? `「${sub}」暂时没有题目` : '该模块暂无题目')
+      return
+    }
+    lastPick.value = { category, sub }
+    queue.value = list
+    idx.value = 0
+    correctCount.value = 0
+    feedback.value = null
+    finished.value = false
+    startedAt.value = Date.now()
+    activeLabel.value = [category, sub].filter(Boolean).join(' · ') || '全部题库'
+    if (timed) ElMessage.info(`模拟考试开始：${list.length} 题，请连续作答`)
+    await nextTick()
+    document.querySelector('.quiz-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  } catch (e) {
+    ElMessage.error(e?.message || '组卷失败，请稍后重试')
+  } finally {
+    quizLoading.value = false
+  }
 }
 
 const optionClass = (key) => {
@@ -334,6 +361,7 @@ onMounted(() => {
 .progress, .score { margin-left: auto; color: var(--muted); font-size: 12.5px; }
 .score { margin-left: 12px; }
 .stem { font-size: 16px; line-height: 1.75; margin: 0 0 14px; }
+.q-img { display: block; width: 100%; max-width: 620px; margin: 0 auto 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
 .options { display: flex; flex-direction: column; gap: 10px; }
 .option { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: .15s; background: #fffefa; }
 .option:hover { border-color: var(--brand); }
@@ -401,4 +429,6 @@ onMounted(() => {
   .module-sec, .quiz-card { padding: 16px; }
 }
 </style>
+
+
 

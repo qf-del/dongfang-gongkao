@@ -53,6 +53,7 @@
         <span class="opp-hint">领先者 {{ leaderText }}</span>
       </div>
       <h3 class="stem">{{ room.question.stem }}</h3>
+      <img v-if="room.question.image" class="q-img" :src="room.question.image" alt="题目图形" />
       <div class="options">
         <div v-for="opt in options" :key="opt.key" class="option" :class="optClass(opt.key)" @click="choose(opt.key)">
           <span class="key">{{ opt.key }}</span>
@@ -85,12 +86,17 @@ let timer = null
 
 const options = computed(() => {
   const q = room.value.question || {}
-  return [
+  const list = [
     { key: 'A', text: q.optionA },
     { key: 'B', text: q.optionB },
     { key: 'C', text: q.optionC },
     { key: 'D', text: q.optionD }
-  ].filter((o) => o.text)
+  ]
+  const filled = list.filter((o) => o.text && String(o.text).trim())
+  if (filled.length) return filled
+  // 图形推理题：选项在图里，给四个可点按钮
+  if (q.image) return ['A', 'B', 'C', 'D'].map((k) => ({ key: k, text: `图 ${k}` }))
+  return []
 })
 
 const statusText = computed(() =>
@@ -223,6 +229,7 @@ onBeforeUnmount(stop)
 .q-idx, .opp-hint { margin-left: auto; font-size: 12.5px; color: var(--muted); }
 .opp-hint { margin-left: 12px; }
 .stem { font-size: 16px; line-height: 1.75; margin: 0 0 14px; }
+.q-img { display: block; width: 100%; max-width: 520px; margin: 0 auto 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
 .options { display: flex; flex-direction: column; gap: 10px; }
 .option { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: .15s; background: #fffefa; }
 .option:hover { border-color: var(--brand); }
@@ -244,3 +251,4 @@ onBeforeUnmount(stop)
   .panel { padding: 16px; }
 }
 </style>
+

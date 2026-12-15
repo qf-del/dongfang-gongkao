@@ -202,6 +202,7 @@ public class PkService {
         m.put("optionB", q.getOptionB());
         m.put("optionC", q.getOptionC());
         m.put("optionD", q.getOptionD());
+        m.put("image", q.getImage());
         return m;
     }
 
@@ -219,4 +220,5 @@ public class PkService {
         throw new BusinessException("房间号生成失败，请重试");
     }
 }
+
 

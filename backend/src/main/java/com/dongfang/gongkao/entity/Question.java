@@ -11,6 +11,8 @@ public class Question {
     private String category;
     /** 小板块，如「特征图形类」「工程问题」「逻辑填空」 */
     private String subCategory;
+    /** 题目配图（图形推理题），如 /static/graphic/fig/42_1_1.jpg */
+    private String image;
     private Integer difficulty;
     private String stem;
     private String optionA;
@@ -36,6 +38,22 @@ public class Question {
 
     public void setCategory(String category) {
         this.category = category;
+    }
+
+    public String getSubCategory() {
+        return subCategory;
+    }
+
+    public void setSubCategory(String subCategory) {
+        this.subCategory = subCategory;
+    }
+
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
     }
 
     public Integer getDifficulty() {
@@ -119,3 +137,4 @@ public class Question {
     }
 
 }
+
