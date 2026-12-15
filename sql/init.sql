@@ -4,6 +4,9 @@
 --  执行方式：mysql -u root -p < sql/init.sql
 -- ============================================================
 
+-- 显式声明客户端字符集，避免在容器/命令行管道导入时中文变成问号
+SET NAMES utf8mb4;
+
 DROP DATABASE IF EXISTS dongfang_gongkao;
 CREATE DATABASE dongfang_gongkao DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE dongfang_gongkao;

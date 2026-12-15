@@ -248,3 +248,38 @@ docker compose up -d --build      # MySQL 8 + 后端 + Nginx，访问 http://loc
 * PK 实时对战（WebSocket）未纳入本版范围，后续可用 Spring WebSocket 独立实现房间机制。
 * 密码摘要使用固定盐 SHA-256，生产环境建议替换为 BCrypt。
 * 前端 ECharts 全量引入导致首包偏大，可改为按需引入。
+
+---
+
+## 十一、线上部署（加分项：公网可访问）
+
+本项目已实际部署到一台公网服务器，**任何人打开链接即可填写报名表，无需注册登录**。
+
+| 项目 | 内容 |
+| --- | --- |
+| 服务器 | 阿里云轻量应用服务器，2 核 1G，Alibaba Cloud Linux 3 |
+| 公网地址 | `http://8.137.213.6/` |
+| 免登录报名表 | `http://8.137.213.6/apply` |
+| 管理后台口令 | `20242122129`（报名审核 + 导出 Excel 在「报名审核」页） |
+| 运行形态 | 3 个容器：`nginx`（前端静态 + /api 反代）、`eclipse-temurin:21-jre`（Spring Boot jar）、`mysql:8.0` |
+
+部署要点（对应 `docker-compose.prod.yml`）：
+
+1. **小内存机器不在服务器上构建**：Maven / Node 构建在本地完成，只上传 `app.jar`、`dist/`、`init.sql`、`nginx.conf`，服务器只负责运行，避免 1G 内存构建时 OOM。
+2. **MySQL 按小内存调参**：`--innodb-buffer-pool-size=64M`、关闭 performance_schema、连接数 50；后端 JVM `-Xmx256m`。
+3. **swap 兜底**：除系统自带 1G 外另加 2G `/swapfile2`，防止峰值内存把 MySQL 杀掉。
+4. **题库**：315 题（判断推理 265、常识判断 17、数量关系 11、言语理解 11、资料分析 11），通过 `import-questions.sql` 导入。
+5. `restart: unless-stopped`：服务器重启或进程退出后容器自动拉起，链接长期有效。
+
+重新部署（换机器时）：
+
+```bash
+# 本地
+mvn -B clean package -DskipTests
+cd frontend && npm run build && cd ..
+scp backend/target/gongkao-backend.jar root@<IP>:/root/gongkao/app.jar
+scp sql/init.sql nginx.conf docker-compose.prod.yml root@<IP>:/root/gongkao/
+tar czf - -C frontend/dist . | ssh root@<IP> "mkdir -p /root/gongkao/dist && tar xzf - -C /root/gongkao/dist"
+# 服务器
+cd /root/gongkao && docker compose -f docker-compose.prod.yml up -d
+```
