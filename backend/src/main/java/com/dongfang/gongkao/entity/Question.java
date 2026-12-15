@@ -9,6 +9,8 @@ public class Question {
 
     private Long id;
     private String category;
+    /** 小板块，如「特征图形类」「工程问题」「逻辑填空」 */
+    private String subCategory;
     private Integer difficulty;
     private String stem;
     private String optionA;

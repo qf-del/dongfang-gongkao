@@ -80,6 +80,18 @@ public interface PracticeRecordMapper {
             """)
     List<Map<String, Object>> trend7Days(Long userId);
 
+    /** 各小板块答题情况：刷题页模块展开用 */
+    @Select("""
+            SELECT q.category AS cat,
+                   COALESCE(q.sub_category, '综合练习') AS sub,
+                   COUNT(*) AS total,
+                   SUM(r.correct) AS correct
+            FROM practice_record r JOIN question q ON q.id = r.question_id
+            WHERE r.user_id = #{userId}
+            GROUP BY q.category, COALESCE(q.sub_category, '综合练习')
+            """)
+    List<Map<String, Object>> statsBySubCategory(Long userId);
+
     /** 今日答题量 */
     @Select("SELECT COUNT(*) FROM practice_record WHERE user_id = #{userId} AND DATE(created_at) = CURDATE()")
     long countToday(Long userId);

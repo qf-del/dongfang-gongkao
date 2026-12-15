@@ -28,12 +28,13 @@ public class PracticeController {
         this.practiceService = practiceService;
     }
 
-    /** 随机抽题组卷 */
+    /** 随机抽题组卷（可按模块、小板块、难度筛选） */
     @GetMapping("/questions")
     public ApiResponse<List<Question>> questions(@RequestParam(required = false) String category,
+                                                 @RequestParam(required = false) String sub,
                                                  @RequestParam(required = false) Integer difficulty,
                                                  @RequestParam(defaultValue = "5") int limit) {
-        return ApiResponse.ok(questionService.randomPick(category, difficulty, limit));
+        return ApiResponse.ok(questionService.randomPick(category, sub, difficulty, limit));
     }
 
     /** 提交答案 */

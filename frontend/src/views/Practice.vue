@@ -30,7 +30,7 @@
 
       <div class="hero-btns">
         <button class="hb solid" @click="startQuiz(null)">继续刷题</button>
-        <button class="hb ghost" @click="startQuiz(null, 10, true)">模拟考试</button>
+        <button class="hb ghost" @click="startQuiz(null, null, 10, true)">模拟考试</button>
       </div>
       <div class="pk-row">
         <button class="pk-btn" @click="pkVisible = true">⚔️ 多人对战 PK（3~5 人）</button>
@@ -70,21 +70,36 @@
       <el-button type="primary" @click="startQuiz(null)">再来一组</el-button>
     </section>
 
-    <!-- 五大模块 -->
+    <!-- 五大模块 + 小板块 -->
     <section class="module-sec">
       <div class="sec-head">
         <h2>行测五大模块</h2>
         <span class="all-link" @click="startQuiz(null)">全部题库 ›</span>
       </div>
       <div class="module-grid">
-        <div v-for="m in modules" :key="m.category" class="module-card" @click="startQuiz(m.category)">
-          <div class="m-icon" :class="iconClass(m.category)">{{ m.category.slice(0, 1) }}</div>
-          <div class="m-name">{{ m.category }}</div>
-          <div class="m-desc">{{ descOf(m.category) }}</div>
-          <div class="m-bar"><span :style="{ width: pct(m) + '%' }"></span></div>
-          <div class="m-foot">
-            <span>{{ m.answered }}/{{ m.total }}</span>
-            <span>正确率 {{ m.accuracy === null || m.accuracy === undefined ? '—' : m.accuracy + '%' }}</span>
+        <div v-for="m in modules" :key="m.category" class="module-card">
+          <div class="m-main" @click="toggle(m.category)">
+            <div class="m-icon" :class="iconClass(m.category)">{{ m.category.slice(0, 1) }}</div>
+            <div class="m-body">
+              <div class="m-name">{{ m.category }}</div>
+              <div class="m-desc">{{ descOf(m.category) }}</div>
+              <div class="m-bar"><span :style="{ width: pct(m) + '%' }"></span></div>
+              <div class="m-foot">
+                <span>{{ m.answered }}/{{ m.total }}</span>
+                <span>正确率 {{ m.accuracy === null || m.accuracy === undefined ? '—' : m.accuracy + '%' }}</span>
+              </div>
+            </div>
+            <span class="m-arrow" :class="{ open: openCat === m.category }">›</span>
+          </div>
+
+          <div v-if="openCat === m.category" class="sub-list">
+            <span class="sub-title">小板块（{{ (m.children || []).length }}）</span>
+            <div class="sub-grid">
+              <span v-for="c in m.children" :key="c.sub" class="sub-chip" @click="startQuiz(m.category, c.sub)">
+                {{ c.sub }}
+                <i>{{ c.answered }}/{{ c.total }}</i>
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -127,6 +142,7 @@ const startedAt = ref(0)
 const lastCount = ref(0)
 const lastAccuracy = ref(0)
 
+const openCat = ref('')
 const pkVisible = ref(false)
 const pkLoading = ref(false)
 const joinCode = ref('')
@@ -155,6 +171,7 @@ const options = computed(() => {
   ].filter((o) => o.text)
 })
 
+const toggle = (cat) => { openCat.value = openCat.value === cat ? '' : cat }
 const descOf = (c) =>
   ({
     常识判断: '政治 · 法律 · 经济 · 科技 · 人文',
@@ -182,8 +199,8 @@ const loadModules = async () => {
   }
 }
 
-const startQuiz = async (category, limit = 5, timed = false) => {
-  const res = await practiceApi.questions({ category: category || undefined, limit })
+const startQuiz = async (category, sub = null, limit = 5, timed = false) => {
+  const res = await practiceApi.questions({ category: category || undefined, sub: sub || undefined, limit })
   const list = res.data || []
   if (!list.length) return ElMessage.warning('该模块暂无题目')
   queue.value = list
@@ -342,8 +359,22 @@ onMounted(() => {
 .all-link { font-size: 12.5px; color: var(--muted); cursor: pointer; }
 .all-link:hover { color: var(--brand); }
 .module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.module-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; cursor: pointer; transition: .18s; }
-.module-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--line-strong); }
+.module-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; transition: .18s; }
+.module-card:hover { box-shadow: var(--shadow-sm); border-color: var(--line-strong); }
+.m-main { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.m-body { flex: 1; min-width: 0; }
+.m-arrow { color: var(--muted); font-size: 18px; line-height: 1; transition: transform .2s; margin-top: 8px; }
+.m-arrow.open { transform: rotate(90deg); color: var(--brand); }
+.sub-list { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.sub-title { font-size: 11.5px; color: var(--muted); }
+.sub-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sub-chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft);
+  background: var(--paper-alt, #f7f4ec); border: 1px solid var(--line); border-radius: 999px;
+  padding: 5px 11px; cursor: pointer; transition: .15s;
+}
+.sub-chip:hover { border-color: var(--brand); color: var(--brand-deep); background: #fff; }
+.sub-chip i { font-style: normal; font-size: 11px; color: var(--muted); }
 .m-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-family: var(--serif); font-size: 16px; font-weight: 700; }
 .m-icon.purple { background: linear-gradient(135deg, #8b6ff0, #6f52e0); }
 .m-icon.blue { background: linear-gradient(135deg, #56a8f5, #2f7bf0); }
@@ -370,3 +401,4 @@ onMounted(() => {
   .module-sec, .quiz-card { padding: 16px; }
 }
 </style>
+

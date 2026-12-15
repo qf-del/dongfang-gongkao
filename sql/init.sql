@@ -109,6 +109,7 @@ CREATE TABLE registration_audit (
 CREATE TABLE question (
     id         BIGINT       NOT NULL AUTO_INCREMENT,
     category   VARCHAR(30)  NOT NULL COMMENT '模块：言语理解/数量关系/判断推理/资料分析/常识判断',
+    sub_category VARCHAR(40) DEFAULT NULL COMMENT '小板块：如图形推理-特征图形类、工程问题、逻辑填空',
     difficulty TINYINT      NOT NULL DEFAULT 1 COMMENT '难度：1 易 / 2 中 / 3 难',
     stem       VARCHAR(1000) NOT NULL COMMENT '题干',
     option_a   VARCHAR(300) NOT NULL,

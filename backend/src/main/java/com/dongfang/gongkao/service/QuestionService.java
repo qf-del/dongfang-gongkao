@@ -28,9 +28,9 @@ public class QuestionService {
                 questionMapper.page(keyword, category, difficulty, status, offset, pageSize));
     }
 
-    public List<Question> randomPick(String category, Integer difficulty, int limit) {
+    public List<Question> randomPick(String category, String sub, Integer difficulty, int limit) {
         int size = Math.min(Math.max(limit, 1), 50);
-        List<Question> list = questionMapper.randomPick(category, difficulty, size);
+        List<Question> list = questionMapper.randomPick(category, sub, difficulty, size);
         if (list.isEmpty()) {
             throw new BusinessException("该条件下暂时没有题目，换个模块试试");
         }
@@ -75,3 +75,4 @@ public class QuestionService {
         }
     }
 }
+

@@ -63,13 +63,34 @@ public class PracticeService {
         return data;
     }
 
-    /** 五大模块卡片：题库题量 + 我的已答数与正确率 */
+    /** 五大模块卡片：题库题量 + 我的已答数与正确率，并带小板块明细 */
     public List<Map<String, Object>> modules(AuthUser user) {
         List<Map<String, Object>> all = questionMapper.countByCategory();
         Map<String, Map<String, Object>> mine = new HashMap<>();
         for (Map<String, Object> row : recordMapper.statsByCategory(user.id())) {
             mine.put(String.valueOf(row.get("name")), row);
         }
+
+        // 小板块题量与小板块答题量，按「模块 + 小板块」归集
+        Map<String, Long> subTotal = new HashMap<>();
+        Map<String, Long> subAnswered = new HashMap<>();
+        Map<String, Long> subCorrect = new HashMap<>();
+        List<String> subOrder = new java.util.ArrayList<>();
+        for (Map<String, Object> row : questionMapper.countBySubCategory()) {
+            String cat = String.valueOf(row.get("cat"));
+            String sub = String.valueOf(row.get("sub"));
+            String key = cat + "||" + sub;
+            if (!subOrder.contains(key)) {
+                subOrder.add(key);
+            }
+            subTotal.put(key, ((Number) row.get("total")).longValue());
+        }
+        for (Map<String, Object> row : recordMapper.statsBySubCategory(user.id())) {
+            String key = row.get("cat") + "||" + row.get("sub");
+            subAnswered.put(key, ((Number) row.get("total")).longValue());
+            subCorrect.put(key, row.get("correct") == null ? 0L : ((Number) row.get("correct")).longValue());
+        }
+
         List<Map<String, Object>> result = new java.util.ArrayList<>();
         for (Map<String, Object> row : all) {
             String category = String.valueOf(row.get("name"));
@@ -77,11 +98,30 @@ public class PracticeService {
             Map<String, Object> stat = mine.get(category);
             long answered = stat == null ? 0 : ((Number) stat.get("total")).longValue();
             long correct = stat == null || stat.get("correct") == null ? 0 : ((Number) stat.get("correct")).longValue();
+
+            List<Map<String, Object>> children = new java.util.ArrayList<>();
+            for (String key : subOrder) {
+                if (!key.startsWith(category + "||")) {
+                    continue;
+                }
+                String sub = key.substring(category.length() + 2);
+                long subAll = subTotal.getOrDefault(key, 0L);
+                long subDone = subAnswered.getOrDefault(key, 0L);
+                long subOk = subCorrect.getOrDefault(key, 0L);
+                Map<String, Object> child = new HashMap<>();
+                child.put("sub", sub);
+                child.put("total", subAll);
+                child.put("answered", subDone);
+                child.put("accuracy", subDone == 0 ? null : Math.round(subOk * 1000.0 / subDone) / 10.0);
+                children.add(child);
+            }
+
             Map<String, Object> item = new HashMap<>();
             item.put("category", category);
             item.put("total", total);
             item.put("answered", answered);
             item.put("accuracy", answered == 0 ? null : Math.round(correct * 1000.0 / answered) / 10.0);
+            item.put("children", children);
             result.add(item);
         }
         return result;

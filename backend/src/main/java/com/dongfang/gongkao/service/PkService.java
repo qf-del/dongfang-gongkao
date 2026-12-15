@@ -36,7 +36,7 @@ public class PkService {
 
     public Map<String, Object> create(AuthUser user, Integer maxPlayers) {
         int cap = maxPlayers == null ? MAX_PLAYERS : Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, maxPlayers));
-        List<Question> picked = questionMapper.randomPick(null, null, PK_SIZE);
+        List<Question> picked = questionMapper.randomPick(null, null, null, PK_SIZE);
         if (picked.size() < PK_SIZE) {
             throw new BusinessException("题库题目不足，无法发起对战");
         }
@@ -219,3 +219,4 @@ public class PkService {
         throw new BusinessException("房间号生成失败，请重试");
     }
 }
+
