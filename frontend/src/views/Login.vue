@@ -15,46 +15,48 @@
       <el-card shadow="never">
         <img src="../assets/mail-icon.jpg" alt="邮箱登录" class="box-badge" />
         <h2 class="box-title">登录 / 注册</h2>
-        <el-tabs v-model="tab">
-          <el-tab-pane label="邮箱验证码" name="email">
-            <el-form :model="emailForm" label-position="top" @submit.prevent>
-              <el-form-item label="邮箱">
-                <el-input v-model="emailForm.email" placeholder="请输入常用邮箱，如 xxx@qq.com" clearable />
-              </el-form-item>
-              <el-form-item label="验证码">
-                <div style="display:flex; gap:8px; width:100%">
-                  <el-input v-model="emailForm.code" placeholder="6 位验证码" maxlength="6" />
-                  <el-button :disabled="countdown > 0" @click="sendCode('LOGIN')">
-                    {{ countdown > 0 ? `${countdown}s 后重发` : '获取验证码' }}
-                  </el-button>
-                </div>
-              </el-form-item>
-              <el-alert v-if="demoCode" type="success" :closable="false" show-icon
-                        style="margin-bottom:12px"
-                        :title="`演示模式（未接入 SMTP），本次验证码：${demoCode}`" />
-              <el-button type="primary" style="width:100%" :loading="loading" @click="loginByEmail">
-                登录 / 自动注册
-              </el-button>
-            </el-form>
-          </el-tab-pane>
 
-          <el-tab-pane label="账号密码" name="password">
-            <el-form :model="pwdForm" label-position="top" @submit.prevent>
-              <el-form-item label="邮箱">
-                <el-input v-model="pwdForm.email" placeholder="admin@dongfang.com" />
-              </el-form-item>
-              <el-form-item label="密码">
-                <el-input v-model="pwdForm.password" type="password" show-password placeholder="请输入密码" />
-              </el-form-item>
-              <el-button type="primary" style="width:100%" :loading="loading" @click="loginByPassword">
-                登录
+        <el-form v-if="!pwdMode" :model="emailForm" label-position="top" @submit.prevent>
+          <el-form-item label="邮箱">
+            <el-input v-model="emailForm.email" placeholder="请输入常用邮箱，如 xxx@qq.com" clearable size="large" />
+          </el-form-item>
+          <el-form-item label="验证码">
+            <div style="display:flex; gap:8px; width:100%">
+              <el-input v-model="emailForm.code" placeholder="6 位验证码" maxlength="6" size="large" />
+              <el-button :disabled="countdown > 0" @click="sendCode('LOGIN')">
+                {{ countdown > 0 ? `${countdown}s 后重发` : '获取验证码' }}
               </el-button>
-              <p class="tip">
-                演示账号：管理员 admin@dongfang.com / Admin@123；学员 student@dongfang.com / Student@123
-              </p>
-            </el-form>
-          </el-tab-pane>
-        </el-tabs>
+            </div>
+          </el-form-item>
+          <el-alert v-if="demoCode" type="success" :closable="false" show-icon
+                    style="margin-bottom:12px"
+                    :title="`演示模式（未接入 SMTP），本次验证码：${demoCode}`" />
+          <el-button type="primary" size="large" style="width:100%" :loading="loading" @click="loginByEmail">
+            登录 / 自动注册
+          </el-button>
+          <p class="tip">首次使用该邮箱会自动注册账号，验证码 5 分钟内有效。</p>
+          <p class="tip admin-switch">
+            <span @click="pwdMode = true">管理员密码登录 →</span>
+          </p>
+        </el-form>
+
+        <el-form v-else :model="pwdForm" label-position="top" @submit.prevent>
+          <el-form-item label="邮箱">
+            <el-input v-model="pwdForm.email" placeholder="admin@dongfang.com" size="large" />
+          </el-form-item>
+          <el-form-item label="密码">
+            <el-input v-model="pwdForm.password" type="password" show-password placeholder="请输入密码" size="large" />
+          </el-form-item>
+          <el-button type="primary" size="large" style="width:100%" :loading="loading" @click="loginByPassword">
+            登录
+          </el-button>
+          <p class="tip">
+            演示账号：管理员 admin@dongfang.com / Admin@123；学员 student@dongfang.com / Student@123
+          </p>
+          <p class="tip admin-switch">
+            <span @click="pwdMode = false">← 返回邮箱验证码登录</span>
+          </p>
+        </el-form>
       </el-card>
     </div>
   </div>
@@ -68,7 +70,7 @@ import { authApi } from '../api'
 
 const router = useRouter()
 const route = useRoute()
-const tab = ref('email')
+const pwdMode = ref(false)
 const loading = ref(false)
 const countdown = ref(0)
 const demoCode = ref('')
@@ -148,6 +150,9 @@ const loginByPassword = async () => {
 .login-box :deep(.el-card) { width: 100%; border: none; }
 .box-title { margin: 0 0 8px; font-size: 20px; }
 .tip { color: #9aa3b2; font-size: 12px; line-height: 1.7; margin-top: 14px; }
+.admin-switch { margin-top: 6px; text-align: right; }
+.admin-switch span { cursor: pointer; color: #7b8798; }
+.admin-switch span:hover { color: #2f6fed; }
 @media (max-width: 900px) {
   .login-left { display: none; }
   .login-box { width: 100%; }
