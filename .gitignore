@@ -1,0 +1,29 @@
+# ---------- Java / Maven ----------
+target/
+*.jar
+*.war
+*.class
+.mvn/wrapper/maven-wrapper.jar
+
+# ---------- Node / 前端 ----------
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# ---------- IDE ----------
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ---------- 系统 ----------
+.DS_Store
+Thumbs.db
+
+# ---------- 本地配置与数据 ----------
+application-local.yml
+*.log
+logs/
+data/
