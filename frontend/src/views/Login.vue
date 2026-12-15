@@ -1,6 +1,7 @@
 <template>
   <div class="login-wrap">
     <div class="login-left">
+      <img src="../assets/mail-icon.jpg" alt="东方公考" class="brand-badge" />
       <h1>东方公考 · 杨林校区</h1>
       <p class="slogan">报名登记 · 行测刷题 · 学习数据，一个站搞定</p>
       <ul>
@@ -8,11 +9,11 @@
         <li>五大模块随机组卷，答对自动跳题</li>
         <li>错题本与正确率趋势自动沉淀</li>
       </ul>
-      <img src="/src/assets/logo.svg" alt="logo" class="logo" />
     </div>
 
     <div class="login-box">
       <el-card shadow="never">
+        <img src="../assets/mail-icon.jpg" alt="邮箱登录" class="box-badge" />
         <h2 class="box-title">登录 / 注册</h2>
         <el-tabs v-model="tab">
           <el-tab-pane label="邮箱验证码" name="email">
@@ -132,6 +133,14 @@ const loginByPassword = async () => {
   display: flex; flex-direction: column; justify-content: center;
 }
 .login-left h1 { font-size: 34px; margin: 0 0 12px; }
+.brand-badge {
+  width: 72px; height: 72px; border-radius: 18px; margin-bottom: 22px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+.box-badge {
+  width: 56px; height: 56px; border-radius: 14px; display: block;
+  margin: 0 auto 10px; box-shadow: 0 6px 18px rgba(255, 152, 0, .22);
+}
 .slogan { opacity: .9; margin-bottom: 28px; }
 .login-left ul { line-height: 2; opacity: .92; padding-left: 18px; }
 .logo { width: 96px; margin-top: 32px; opacity: .95; }
