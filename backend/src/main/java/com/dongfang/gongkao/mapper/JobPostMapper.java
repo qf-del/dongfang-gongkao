@@ -101,4 +101,26 @@ public interface JobPostMapper {
             </script>
             """)
     List<Map<String, Object>> eduOptions(@Param("year") Integer year);
+
+    /**
+     * 下拉候选：部门 / 工作地点 / 职位名称 / 专业。
+     * col 由 Controller 白名单映射后传入，不接收前端原始字符串。
+     */
+    @Select("""
+            <script>
+            SELECT ${col} AS name, COUNT(*) AS value FROM job_post
+            <where>
+              <if test="year != null">AND year = #{year}</if>
+              <if test="kw != null and kw != ''">AND ${col} LIKE CONCAT('%', #{kw}, '%')</if>
+              AND ${col} IS NOT NULL AND ${col} &lt;&gt; ''
+            </where>
+            GROUP BY ${col}
+            ORDER BY value DESC
+            LIMIT #{limit}
+            </script>
+            """)
+    List<Map<String, Object>> optionList(@Param("year") Integer year,
+                                         @Param("col") String col,
+                                         @Param("kw") String kw,
+                                         @Param("limit") int limit);
 }

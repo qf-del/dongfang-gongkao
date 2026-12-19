@@ -18,16 +18,37 @@
 
       <div class="filters">
         <label class="fld">
-          <span>职位关键词</span>
-          <input v-model.trim="form.keyword" type="text" placeholder="职位名称 / 部门 / 专业 / 职位代码" @keyup.enter="search(1)" />
+          <span>职位名称</span>
+          <el-select v-model="form.keyword" filterable remote clearable allow-create default-first-option
+                     :remote-method="(q) => loadOpt('post', q)" :loading="loadingOpt.post"
+                     placeholder="选择职位，或直接输入" @change="search(1)" @focus="() => ensureOpt('post')">
+            <el-option v-for="o in opt.post" :key="o.name" :label="o.name" :value="o.name">
+              <span>{{ o.name }}</span>
+              <span class="opt-num">{{ o.value }}</span>
+            </el-option>
+          </el-select>
         </label>
         <label class="fld">
           <span>部门名称</span>
-          <input v-model.trim="form.dept" type="text" placeholder="如 税务局" @keyup.enter="search(1)" />
+          <el-select v-model="form.dept" filterable remote clearable allow-create default-first-option
+                     :remote-method="(q) => loadOpt('dept', q)" :loading="loadingOpt.dept"
+                     placeholder="选择部门，或直接输入" @change="search(1)" @focus="() => ensureOpt('dept')">
+            <el-option v-for="o in opt.dept" :key="o.name" :label="o.name" :value="o.name">
+              <span>{{ o.name }}</span>
+              <span class="opt-num">{{ o.value }}</span>
+            </el-option>
+          </el-select>
         </label>
         <label class="fld">
           <span>工作地点</span>
-          <input v-model.trim="form.place" type="text" placeholder="如 云南" @keyup.enter="search(1)" />
+          <el-select v-model="form.place" filterable remote clearable allow-create default-first-option
+                     :remote-method="(q) => loadOpt('place', q)" :loading="loadingOpt.place"
+                     placeholder="选择地点，或直接输入" @change="search(1)" @focus="() => ensureOpt('place')">
+            <el-option v-for="o in opt.place" :key="o.name" :label="o.name" :value="o.name">
+              <span>{{ o.name }}</span>
+              <span class="opt-num">{{ o.value }}</span>
+            </el-option>
+          </el-select>
         </label>
         <label class="fld">
           <span>专业（可选大类，也可选小类）</span>
@@ -114,6 +135,31 @@ const pageSize = 10
 const loading = ref(false)
 const pages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
+const opt = reactive({ post: [], dept: [], place: [] })
+const loadingOpt = reactive({ post: false, dept: false, place: false })
+
+async function loadOpt(field, kw = '') {
+  loadingOpt[field] = true
+  try {
+    const rows = await publicApi.jobOptions({ year: form.year, field, kw: kw || '', limit: 60 })
+    opt[field] = rows || []
+  } catch (e) {
+    opt[field] = []
+  } finally {
+    loadingOpt[field] = false
+  }
+}
+
+function ensureOpt(field) {
+  if (!opt[field].length) loadOpt(field)
+}
+
+function reloadOptions() {
+  loadOpt('post')
+  loadOpt('dept')
+  loadOpt('place')
+}
+
 async function search(p) {
   loading.value = true
   try {
@@ -148,6 +194,7 @@ function pickYear(y) {
   if (form.year === y) return
   form.year = y
   form.edu = ''
+  reloadOptions()
   search(1)
 }
 
@@ -161,7 +208,10 @@ function reset() {
   search(1)
 }
 
-onMounted(() => search(1))
+onMounted(() => {
+  search(1)
+  reloadOptions()
+})
 </script>
 
 <style scoped>
@@ -181,6 +231,7 @@ onMounted(() => search(1))
 .fld > input:focus, .fld > select:focus { outline: none; border-color: var(--brand); }
 .fld :deep(.el-select) { width: 100%; }
 .fld :deep(.el-select__wrapper) { min-height: 36px; }
+.opt-num { float: right; margin-left: 12px; color: #9aa0a6; font-size: 12px; }
 .fld.btns { flex-direction: row; align-items: flex-end; gap: 8px; }
 .job-btn { height: 36px; padding: 0 20px; border: none; border-radius: 10px; background: var(--brand); color: #fff; font-size: 13px; cursor: pointer; }
 .job-btn.ghost { background: #f2f3f5; color: #555; }

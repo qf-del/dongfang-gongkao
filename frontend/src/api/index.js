@@ -17,7 +17,8 @@ export const publicApi = {
   announcements: () => http.get('/public/announcements'),
   summary: () => http.get('/public/summary'),
   apply: (data) => http.post('/public/registrations', data),
-  jobs: (params) => http.get('/public/jobs', { params })
+  jobs: (params) => http.get('/public/jobs', { params }),
+  jobOptions: (params) => http.get('/public/jobs/options', { params })
 }
 
 export const practiceApi = {

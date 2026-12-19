@@ -73,6 +73,28 @@ public class PublicController {
     }
 
     /**
+     * 岗位筛选下拉候选：field = dept（部门）/ place（工作地点）/ post（职位名称）/ major（专业）。
+     * 返回按职位数倒序的候选，支持 kw 模糊过滤，供前端可搜索下拉使用。
+     */
+    @GetMapping("/jobs/options")
+    public ApiResponse<List<Map<String, Object>>> jobOptions(@RequestParam(required = false) Integer year,
+                                                             @RequestParam(defaultValue = "dept") String field,
+                                                             @RequestParam(required = false) String kw,
+                                                             @RequestParam(defaultValue = "60") int limit) {
+        String col = switch (field) {
+            case "dept" -> "dept_name";
+            case "place" -> "work_place";
+            case "post" -> "post_name";
+            case "major" -> "major";
+            case "bureau" -> "bureau";
+            default -> null;
+        };
+        if (col == null) return ApiResponse.ok(List.of());
+        if (limit < 1 || limit > 200) limit = 60;
+        return ApiResponse.ok(jobPostMapper.optionList(year, col, kw, limit));
+    }
+
+    /**
      * 专业匹配词展开：输入「计算机类 / 计算机科学与技术 / 软件工程」等，都能命中岗位表里的大类或小类写法。
      * 规则：按分隔符拆成多个词；每个词补一条去掉「类 / 专业」的写法；再取专业名主干（如 计算机科学与技术 → 计算机）。
      */
