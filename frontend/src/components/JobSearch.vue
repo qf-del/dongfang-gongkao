@@ -125,6 +125,61 @@
         <span>{{ page }} / {{ pages }}</span>
         <el-button size="small" :disabled="page >= pages" @click="search(page + 1)">下一页</el-button>
       </div>
+
+      <section class="insight">
+        <div class="insight-head">
+          <h3>数据速览</h3>
+          <span>{{ form.year }} 年度 · 招录机关口径按《招考简章》原表统计</span>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <b>{{ totalAll }}</b>
+            <span>近五年职位总数</span>
+          </div>
+          <div class="stat">
+            <b>{{ yearCount }}</b>
+            <span>{{ form.year }} 年度职位数</span>
+          </div>
+          <div class="stat">
+            <b>{{ total }}</b>
+            <span>当前筛选结果</span>
+          </div>
+          <div class="stat">
+            <b>{{ pages }}</b>
+            <span>结果页数</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
+            <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
+                    :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
+              <span class="bar-name">{{ d.name }}</span>
+              <span class="bar"><i :style="{ width: barWidth(d.value, maxDept) }"></i></span>
+              <span class="bar-num">{{ d.value }}</span>
+            </button>
+            <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">学历要求分布 <i>点击即筛选</i></div>
+            <button v-for="e in eduOptions" :key="'e' + e.name" type="button" class="bar-row"
+                    :class="{ on: form.edu === e.name }" @click="pickEdu(e.name)">
+              <span class="bar-name">{{ e.name }}</span>
+              <span class="bar"><i :style="{ width: barWidth(e.value, maxEdu) }"></i></span>
+              <span class="bar-num">{{ e.value }}</span>
+            </button>
+            <p v-if="!eduOptions.length" class="panel-empty">暂无数据</p>
+          </div>
+        </div>
+
+        <div class="tips">
+          <div class="tip"><b>报名提示</b>国考每人限报一个职位，报名前先确认专业、学历、政治面貌、基层工作年限四项硬条件。</div>
+          <div class="tip"><b>数据来源</b>国家公务员局 2023—2027 年度《招考简章》，共 97553 条职位，可按年度下载原表核对。</div>
+        </div>
+      </section>
       </template>
     </div>
   </div>
@@ -149,6 +204,33 @@ const pages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
 const opt = reactive({ post: [], dept: [], place: [] })
 const loadingOpt = reactive({ post: false, dept: false, place: false })
+const topDepts = ref([])
+const maxDept = computed(() => Math.max(1, ...topDepts.value.map((d) => Number(d.value) || 0)))
+const maxEdu = computed(() => Math.max(1, ...eduOptions.value.map((e) => Number(e.value) || 0)))
+
+function barWidth(v, max) {
+  return Math.max(3, Math.round((Number(v) || 0) / max * 100)) + '%'
+}
+
+async function loadTopDepts() {
+  try {
+    const body = await publicApi.jobOptions({ year: form.year, field: 'dept', limit: 8 })
+    const rows = body?.data ?? body
+    topDepts.value = Array.isArray(rows) ? rows : []
+  } catch (e) {
+    topDepts.value = []
+  }
+}
+
+function pickDept(name) {
+  form.dept = name
+  search(1)
+}
+
+function pickEdu(name) {
+  form.edu = name
+  search(1)
+}
 
 async function loadOpt(field, kw = '') {
   loadingOpt[field] = true
@@ -171,6 +253,7 @@ function reloadOptions() {
   loadOpt('post')
   loadOpt('dept')
   loadOpt('place')
+  loadTopDepts()
 }
 
 async function search(p) {
@@ -289,4 +372,28 @@ onMounted(initYears)
 .hint { margin: 6px 0 0; padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; background: #fafafa; border-radius: 12px; }
 .count { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.insight { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.insight-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.insight-head h3 { margin: 0; font-size: 16px; }
+.insight-head span { font-size: 12px; color: var(--muted); }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { padding: 12px 14px; border-radius: 12px; background: #faf7f4; }
+.stat b { display: block; font-size: 20px; color: var(--brand-deep); line-height: 1.3; }
+.stat span { font-size: 12px; color: var(--muted); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.panel-title { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 8px; }
+.panel-title i { font-style: normal; font-weight: 400; font-size: 12px; color: #9aa0a6; margin-left: 6px; }
+.bar-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; border: none; background: none; cursor: pointer; font-size: 12px; color: #555; text-align: left; }
+.bar-row:hover .bar-name { color: var(--brand-deep); }
+.bar-row.on .bar-name { color: var(--brand-deep); font-weight: 600; }
+.bar-name { flex: 0 0 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar { flex: 1; height: 8px; border-radius: 4px; background: #f2f3f5; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, rgba(193,39,45,.55), var(--brand)); }
+.bar-num { flex: 0 0 52px; text-align: right; color: #9aa0a6; }
+.panel-empty { margin: 6px 0; font-size: 12px; color: #9aa0a6; }
+.tips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.tip { font-size: 12px; line-height: 1.7; color: var(--muted); background: #fafafa; border-radius: 10px; padding: 10px 12px; }
+.tip b { color: #333; margin-right: 6px; }
+@media (max-width: 860px) { .two-col, .tips { grid-template-columns: 1fr; } }
 </style>
