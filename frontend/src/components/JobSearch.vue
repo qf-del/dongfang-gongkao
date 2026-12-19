@@ -209,7 +209,7 @@ const total = ref(0)
 const yearCount = ref(0)
 const totalAll = ref(0)
 const page = ref(1)
-const pageSize = 10
+const pageSize = 20
 const loading = ref(false)
 const pages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 
@@ -393,6 +393,8 @@ onMounted(initYears)
 .step.dim b { background: #c9ccd1; }
 .hint { margin: 6px 0 0; padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; background: #fafafa; border-radius: 12px; }
 .count { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+:deep(.el-table td.el-table__cell), :deep(.el-table th.el-table__cell) { padding: 5px 0; }
+:deep(.el-table .cell) { font-size: 12px; line-height: 18px; padding: 0 8px; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .insight { margin: 4px 0 18px; padding-bottom: 16px; border-bottom: 1px dashed var(--line); }
 .insight-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
