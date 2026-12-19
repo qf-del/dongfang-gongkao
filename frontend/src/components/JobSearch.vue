@@ -153,17 +153,6 @@
 
         <div class="two-col">
           <div class="panel">
-            <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
-            <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
-                    :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
-              <span class="bar-name">{{ d.name }}</span>
-              <span class="bar"><i :style="{ width: barWidth(d.value, maxDept) }"></i></span>
-              <span class="bar-num">{{ d.value }}</span>
-            </button>
-            <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
-          </div>
-
-          <div class="panel">
             <div class="panel-title">学历要求分布 <i>点击即筛选</i></div>
             <button v-for="e in eduOptions" :key="'e' + e.name" type="button" class="bar-row"
                     :class="{ on: form.edu === e.name }" @click="pickEdu(e.name)">
@@ -172,6 +161,17 @@
               <span class="bar-num">{{ e.value }}</span>
             </button>
             <p v-if="!eduOptions.length" class="panel-empty">暂无数据</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
+            <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
+                    :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
+              <span class="bar-name">{{ d.name }}</span>
+              <span class="bar"><i :style="{ width: barWidth(d.value, maxDept) }"></i></span>
+              <span class="bar-num">{{ d.value }}</span>
+            </button>
+            <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
           </div>
         </div>
 
