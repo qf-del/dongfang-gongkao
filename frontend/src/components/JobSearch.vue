@@ -30,8 +30,13 @@
           <input v-model.trim="form.place" type="text" placeholder="如 云南" @keyup.enter="search(1)" />
         </label>
         <label class="fld">
-          <span>专业（大类 / 小类都能搜）</span>
-          <input v-model.trim="form.major" type="text" placeholder="如 计算机类，或 计算机科学与技术" @keyup.enter="search(1)" />
+          <span>专业（可选大类，也可选小类）</span>
+          <el-select v-model="form.major" filterable allow-create clearable default-first-option
+                     placeholder="下拉选择，或直接输入" @change="search(1)">
+            <el-option-group v-for="g in majorGroups" :key="g.label" :label="g.label">
+              <el-option v-for="m in g.options" :key="m" :label="m" :value="m" />
+            </el-option-group>
+          </el-select>
         </label>
         <label class="fld">
           <span>学历</span>
@@ -129,6 +134,11 @@ async function search(p) {
 
 const majorTips = ['计算机类', '计算机科学与技术', '软件工程', '法学类', '经济学类', '会计学', '汉语言文学', '数学类']
 
+const majorGroups = [
+  { label: '计算机相关（大类 / 小类）', options: ['计算机类', '计算机科学与技术', '软件工程', '网络工程', '信息安全', '物联网工程', '数据科学与大数据技术', '人工智能', '数字媒体技术'] },
+  { label: '其他常见大类', options: ['法学类', '经济学类', '财政学类', '金融学类', '中国语言文学类', '数学类', '统计学类', '电子信息类', '自动化类', '机械类', '管理科学与工程类', '工商管理类', '公共管理类', '新闻传播学类'] }
+]
+
 function applyMajor(m) {
   form.major = m
   search(1)
@@ -167,8 +177,10 @@ onMounted(() => search(1))
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 12px; margin-bottom: 14px; }
 .fld { display: flex; flex-direction: column; gap: 5px; }
 .fld > span { font-size: 12px; color: var(--muted); }
-.fld input, .fld select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; width: 100%; }
-.fld input:focus, .fld select:focus { outline: none; border-color: var(--brand); }
+.fld > input, .fld > select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; width: 100%; }
+.fld > input:focus, .fld > select:focus { outline: none; border-color: var(--brand); }
+.fld :deep(.el-select) { width: 100%; }
+.fld :deep(.el-select__wrapper) { min-height: 36px; }
 .fld.btns { flex-direction: row; align-items: flex-end; gap: 8px; }
 .job-btn { height: 36px; padding: 0 20px; border: none; border-radius: 10px; background: var(--brand); color: #fff; font-size: 13px; cursor: pointer; }
 .job-btn.ghost { background: #f2f3f5; color: #555; }
