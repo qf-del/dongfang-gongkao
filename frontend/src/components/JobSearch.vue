@@ -133,17 +133,6 @@
 
         <div class="two-col">
           <div class="panel">
-            <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
-            <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
-                    :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
-              <span class="bar-name">{{ d.name }}</span>
-              <span class="bar"><i :style="{ width: barWidth(d.value, maxDept) }"></i></span>
-              <span class="bar-num">{{ d.value }}</span>
-            </button>
-            <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
-          </div>
-
-          <div class="panel">
             <div class="panel-title">学历要求分布 <i>点击即筛选</i></div>
             <button v-for="e in eduOptions" :key="'e' + e.name" type="button" class="bar-row"
                     :class="{ on: form.edu === e.name }" @click="pickEdu(e.name)">
@@ -152,6 +141,17 @@
               <span class="bar-num">{{ e.value }}</span>
             </button>
             <p v-if="!eduOptions.length" class="panel-empty">暂无数据</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
+            <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
+                    :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
+              <span class="bar-name">{{ d.name }}</span>
+              <span class="bar"><i :style="{ width: barWidth(d.value, maxDept) }"></i></span>
+              <span class="bar-num">{{ d.value }}</span>
+            </button>
+            <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
           </div>
         </div>
 
@@ -347,8 +347,6 @@ onMounted(initYears)
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 12px; margin-bottom: 14px; font-size: 13px; }
 .fld { display: flex; flex-direction: column; gap: 5px; }
 .fld > span { font-size: 12px; line-height: 18px; color: var(--muted); }
-.fld > input, .fld > select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; width: 100%; }
-.fld > input:focus, .fld > select:focus { outline: none; border-color: var(--brand); }
 .fld :deep(.el-select) { width: 100%; font-size: 13px; }
 .fld :deep(.el-select__wrapper) { min-height: 36px; font-size: 13px; box-shadow: 0 0 0 1px var(--line) inset; border-radius: 10px; }
 .fld :deep(.el-select__placeholder), .fld :deep(.el-select__selected-item), .fld :deep(.el-select__input) { font-size: 13px; }
