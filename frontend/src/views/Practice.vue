@@ -45,6 +45,7 @@
         <span class="score">本组答对 {{ correctCount }} 题</span>
       </div>
       <el-progress :percentage="Math.round(((idx + 1) / queue.length) * 100)" :show-text="false" style="margin:10px 0 16px" />
+      <div v-if="current.material" class="q-material">{{ current.material }}</div>
       <h3 class="stem">{{ current.stem }}</h3>
       <img v-if="current.image" class="q-img" :src="current.image" alt="题目图形" />
       <div class="options">
@@ -368,7 +369,9 @@ onMounted(() => {
 .quiz-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .progress, .score { margin-left: auto; color: var(--muted); font-size: 12.5px; }
 .score { margin-left: 12px; }
-.stem { font-size: 16px; line-height: 1.75; margin: 0 0 14px; }
+.stem { font-size: 16px; line-height: 1.75; margin: 0 0 14px; white-space: pre-wrap; }
+.q-material { white-space: pre-wrap; margin: 0 0 14px; padding: 14px 16px; background: #f8f9fb; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; line-height: 1.9; color: #40474f; max-height: 300px; overflow-y: auto; }
+.q-material::before { content: "材料"; display: block; font-size: 12px; font-weight: 700; color: var(--brand-deep); letter-spacing: 2px; margin-bottom: 6px; }
 .q-img { display: block; width: 100%; max-width: 620px; margin: 0 auto 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
 .options { display: flex; flex-direction: column; gap: 10px; }
 .option { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: .15s; background: #fffefa; }

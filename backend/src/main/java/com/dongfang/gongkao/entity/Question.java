@@ -14,6 +14,8 @@ public class Question {
     /** 题目配图（图形推理题），如 /static/graphic/fig/42_1_1.jpg */
     private String image;
     private Integer difficulty;
+    /** 资料分析等材料题的材料原文，多道小题共用同一篇 */
+    private String material;
     private String stem;
     private String optionA;
     private String optionB;
@@ -64,10 +66,17 @@ public class Question {
         this.difficulty = difficulty;
     }
 
+    public String getMaterial() {
+        return material;
+    }
+
+    public void setMaterial(String material) {
+        this.material = material;
+    }
+
     public String getStem() {
         return stem;
     }
-
     public void setStem(String stem) {
         this.stem = stem;
     }

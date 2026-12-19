@@ -16,7 +16,8 @@ export const authApi = {
 export const publicApi = {
   announcements: () => http.get('/public/announcements'),
   summary: () => http.get('/public/summary'),
-  apply: (data) => http.post('/public/registrations', data)
+  apply: (data) => http.post('/public/registrations', data),
+  jobs: (params) => http.get('/public/jobs', { params })
 }
 
 export const practiceApi = {
