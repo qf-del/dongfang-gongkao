@@ -45,7 +45,12 @@
         <span class="score">本组答对 {{ correctCount }} 题</span>
       </div>
       <el-progress :percentage="Math.round(((idx + 1) / queue.length) * 100)" :show-text="false" style="margin:10px 0 16px" />
-      <div v-if="current.material" class="q-material">{{ current.material }}</div>
+      <div v-if="current.material" class="q-material">
+        <template v-if="isRichMaterial(current.material)">
+          <div v-html="richMaterial(current.material)"></div>
+        </template>
+        <template v-else>{{ current.material }}</template>
+      </div>
       <h3 class="stem">{{ current.stem }}</h3>
       <img v-if="current.image" class="q-img" :src="current.image" alt="题目图形" />
       <div class="options">
@@ -165,6 +170,14 @@ const streakDays = computed(() => (stats.value.trend7Days || []).filter((d) => N
 const ringLen = 2 * Math.PI * 27
 const ringOffset = computed(() => ringLen * (1 - Math.min(1, (stats.value.todayAccuracy || 0) / 100)))
 const current = computed(() => queue.value[idx.value] || {})
+
+/** 表格/图形类材料在题库里以 <table> 片段存储，文本材料仍按纯文本渲染 */
+function isRichMaterial(m) {
+  return typeof m === 'string' && m.includes('<table')
+}
+function richMaterial(m) {
+  return m.replace(/<table/g, '<table class="mat-table"')
+}
 const options = computed(() => {
   const q = current.value
   if (!q || !q.stem) return []
@@ -370,8 +383,14 @@ onMounted(() => {
 .progress, .score { margin-left: auto; color: var(--muted); font-size: 12.5px; }
 .score { margin-left: 12px; }
 .stem { font-size: 16px; line-height: 1.75; margin: 0 0 14px; white-space: pre-wrap; }
-.q-material { white-space: pre-wrap; margin: 0 0 14px; padding: 14px 16px; background: #f8f9fb; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; line-height: 1.9; color: #40474f; max-height: 300px; overflow-y: auto; }
+.q-material { white-space: pre-wrap; margin: 0 0 14px; padding: 14px 16px; background: #f8f9fb; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; line-height: 1.9; color: #40474f; max-height: 380px; overflow-y: auto; }
 .q-material::before { content: "材料"; display: block; font-size: 12px; font-weight: 700; color: var(--brand-deep); letter-spacing: 2px; margin-bottom: 6px; }
+.q-material :deep(.mat-table) { width: 100%; margin: 8px 0 4px; border-collapse: collapse; white-space: normal; font-size: 12.5px; }
+.q-material :deep(.mat-table th), .q-material :deep(.mat-table td) { border: 1px solid #dfe3e8; padding: 6px 8px; text-align: center; }
+.q-material :deep(.mat-table thead th) { background: #eef1f5; color: #333; font-weight: 600; }
+.q-material :deep(.mat-table tbody tr:nth-child(even) td) { background: #fff; }
+.q-material :deep(.mat-table tbody td:first-child) { text-align: left; color: #333; }
+.q-material :deep(.mat-note) { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 .q-img { display: block; width: 100%; max-width: 620px; margin: 0 auto 16px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
 .options { display: flex; flex-direction: column; gap: 10px; }
 .option { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: .15s; background: #fffefa; }
