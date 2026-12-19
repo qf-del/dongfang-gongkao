@@ -71,38 +71,38 @@
       <el-button type="primary" @click="startQuiz(null)">再来一组</el-button>
     </section>
 
-    <!-- 五大模块 + 小板块 -->
+    <!-- 五大模块（粉笔式图标入口）+ 展开的小板块 -->
     <section class="module-sec">
       <div class="sec-head">
         <h2>行测五大模块</h2>
         <span class="all-link" @click="startQuiz(null)">全部题库 ›</span>
       </div>
-      <div class="module-grid">
-        <div v-for="m in modules" :key="m.category" class="module-card">
-          <div class="m-main" @click="toggle(m.category)">
-            <div class="m-icon" :class="iconClass(m.category)">{{ m.category.slice(0, 1) }}</div>
-            <div class="m-body">
-              <div class="m-name">{{ m.category }}</div>
-              <div class="m-desc">{{ descOf(m.category) }}</div>
-              <div class="m-bar"><span :style="{ width: pct(m) + '%' }"></span></div>
-              <div class="m-foot">
-                <span>{{ m.answered }}/{{ m.total }}</span>
-                <span>正确率 {{ m.accuracy === null || m.accuracy === undefined ? '—' : m.accuracy + '%' }}</span>
-              </div>
-            </div>
-            <span class="m-arrow" :class="{ open: openCat === m.category }">›</span>
-          </div>
 
-          <div v-if="openCat === m.category" class="sub-list">
-            <span class="sub-title">小板块（{{ (m.children || []).length }}）</span>
-            <div class="sub-grid">
-              <span v-for="c in m.children" :key="c.sub" class="sub-chip" @click="startQuiz(m.category, c.sub)">
-                {{ c.sub }}
-                <i>{{ c.answered }}/{{ c.total }}</i>
-              </span>
-            </div>
-          </div>
+      <div class="mod-row">
+        <button v-for="m in displayModules" :key="m.category" class="mod-item"
+                :class="[iconClass(m.category), { active: openCat === m.category }]"
+                @click="toggle(m.category)">
+          <i class="mod-ico">{{ m.category.slice(0, 1) }}</i>
+          <span class="mod-name">{{ m.category }}</span>
+          <span class="mod-num">{{ m.total ? `${m.answered}/${m.total}` : '未开始' }}</span>
+        </button>
+      </div>
+
+      <div v-if="openModule" class="sub-panel">
+        <div class="sub-head">
+          <b>{{ openModule.category }}</b>
+          <span class="sub-meta">
+            已练 {{ openModule.answered }}/{{ openModule.total }} ·
+            正确率 {{ openModule.accuracy === null || openModule.accuracy === undefined ? '—' : openModule.accuracy + '%' }}
+          </span>
+          <em class="sub-all" @click="startQuiz(openModule.category)">整模块练 ›</em>
         </div>
+        <div v-if="(openModule.children || []).length" class="sub-chips">
+          <span v-for="c in openModule.children" :key="c.sub" class="sub-chip" @click="startQuiz(openModule.category, c.sub)">
+            {{ c.sub }}<i>{{ c.answered }}/{{ c.total }}</i>
+          </span>
+        </div>
+        <p v-else class="sub-empty">该模块暂无小板块，直接整模块练即可。</p>
       </div>
     </section>
 
@@ -185,6 +185,14 @@ const continueQuiz = () => {
   startQuiz(category, sub)
 }
 const toggle = (cat) => { openCat.value = openCat.value === cat ? '' : cat }
+const CATS = ['常识判断', '言语理解', '数量关系', '判断推理', '资料分析']
+const displayModules = computed(() => {
+  const list = modules.value.length
+    ? modules.value
+    : CATS.map((c) => ({ category: c, answered: 0, total: 0, accuracy: null, children: [] }))
+  return [...list].sort((a, b) => CATS.indexOf(a.category) - CATS.indexOf(b.category))
+})
+const openModule = computed(() => displayModules.value.find((m) => m.category === openCat.value) || null)
 const descOf = (c) =>
   ({
     常识判断: '政治 · 法律 · 经济 · 科技 · 人文',
@@ -386,16 +394,33 @@ onMounted(() => {
 .sec-head h2 { font-family: var(--serif); font-size: 19px; margin: 0; }
 .all-link { font-size: 12.5px; color: var(--muted); cursor: pointer; }
 .all-link:hover { color: var(--brand); }
-.module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.module-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; transition: .18s; }
-.module-card:hover { box-shadow: var(--shadow-sm); border-color: var(--line-strong); }
-.m-main { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
-.m-body { flex: 1; min-width: 0; }
-.m-arrow { color: var(--muted); font-size: 18px; line-height: 1; transition: transform .2s; margin-top: 8px; }
-.m-arrow.open { transform: rotate(90deg); color: var(--brand); }
-.sub-list { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
-.sub-title { font-size: 11.5px; color: var(--muted); }
-.sub-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mod-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.mod-item {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 13px 4px 11px; cursor: pointer; transition: .18s;
+}
+.mod-item:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.mod-item.active { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(190, 78, 32, .12); }
+.mod-ico {
+  width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+  color: #fff; font-family: var(--serif); font-size: 18px; font-weight: 700; font-style: normal;
+}
+.mod-name { font-size: 12.5px; color: var(--ink); letter-spacing: .01em; }
+.mod-num { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.purple .mod-ico { background: linear-gradient(135deg, #8b6ff0, #6f52e0); }
+.blue .mod-ico { background: linear-gradient(135deg, #56a8f5, #2f7bf0); }
+.orange .mod-ico { background: linear-gradient(135deg, #f5b74a, #e89314); }
+.teal .mod-ico { background: linear-gradient(135deg, #43c6ac, #17a58e); }
+.green .mod-ico { background: linear-gradient(135deg, #7dbf5f, #4f9a35); }
+
+.sub-panel { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.sub-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.sub-head b { font-family: var(--serif); font-size: 15px; }
+.sub-meta { font-size: 11.5px; color: var(--muted); flex: 1; }
+.sub-all { font-style: normal; font-size: 12px; color: var(--brand); cursor: pointer; }
+.sub-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sub-empty { font-size: 12px; color: var(--muted); margin: 0; }
 .sub-chip {
   display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft);
   background: var(--paper-alt, #f7f4ec); border: 1px solid var(--line); border-radius: 999px;
@@ -403,17 +428,6 @@ onMounted(() => {
 }
 .sub-chip:hover { border-color: var(--brand); color: var(--brand-deep); background: #fff; }
 .sub-chip i { font-style: normal; font-size: 11px; color: var(--muted); }
-.m-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-family: var(--serif); font-size: 16px; font-weight: 700; }
-.m-icon.purple { background: linear-gradient(135deg, #8b6ff0, #6f52e0); }
-.m-icon.blue { background: linear-gradient(135deg, #56a8f5, #2f7bf0); }
-.m-icon.orange { background: linear-gradient(135deg, #f5b74a, #e89314); }
-.m-icon.teal { background: linear-gradient(135deg, #43c6ac, #17a58e); }
-.m-icon.green { background: linear-gradient(135deg, #7dbf5f, #4f9a35); }
-.m-name { font-family: var(--serif); font-size: 16px; margin: 10px 0 3px; }
-.m-desc { font-size: 11.5px; color: var(--muted); line-height: 1.6; min-height: 32px; }
-.m-bar { height: 4px; border-radius: 999px; background: #f0ece2; overflow: hidden; margin: 8px 0 6px; }
-.m-bar span { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
-.m-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
 
 .pk-tip { color: var(--muted); font-size: 12.5px; line-height: 1.8; margin: 0 0 14px; }
 .pk-create-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -425,7 +439,11 @@ onMounted(() => {
   .nick { font-size: 23px; }
   .t-num { font-size: 30px; }
   .ring, .ring svg { width: 60px; height: 60px; }
-  .module-grid { grid-template-columns: 1fr; }
+  .mod-row { gap: 6px; }
+  .mod-item { padding: 10px 2px 8px; border-radius: 12px; }
+  .mod-ico { width: 36px; height: 36px; border-radius: 12px; font-size: 16px; }
+  .mod-name { font-size: 11px; }
+  .mod-num { font-size: 9.5px; }
   .module-sec, .quiz-card { padding: 16px; }
 }
 </style>
