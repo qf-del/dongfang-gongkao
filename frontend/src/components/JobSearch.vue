@@ -9,6 +9,7 @@
     </div>
 
     <div class="jobs-card">
+      <div class="step"><b>1</b> 先选择年份（近五年）</div>
       <div class="years">
         <button v-for="y in yearOptions" :key="y.name" type="button"
                 :class="{ on: form.year === y.name }" @click="pickYear(y.name)">
@@ -16,6 +17,7 @@
         </button>
       </div>
 
+      <div class="step" :class="{ dim: !form.year }"><b>2</b> 再按条件筛选（可不选，直接查全部）</div>
       <div class="filters">
         <label class="fld">
           <span>职位名称</span>
@@ -90,11 +92,21 @@
 
       <div class="downloads">
         <span>下载岗位表：</span>
-        <a v-for="y in yearOptions" :key="'dl' + y.name"
-           :href="'/static/positions/' + y.name + 'guokao_jobs.xls'"
-           :download="y.name + 'guokao_jobs.xls'">{{ y.name }} 年度</a>
+        <el-dropdown trigger="click" @command="download">
+          <button type="button" class="dl-btn">选择年份下载 ▾</button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item v-for="y in yearOptions" :key="'dl' + y.name" :command="y.name">
+                {{ y.name }} 年度岗位表（{{ y.value }} 个职位）
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <span class="dl-tip">点选某一年度即开始下载该年原表（.xls）</span>
       </div>
 
+      <p v-if="!form.year" class="hint">请先在上方选择年份，再筛选或翻页。</p>
+      <template v-else>
       <p class="count">{{ form.year }} 年度共 {{ yearCount }} 个职位，当前筛选出 {{ total }} 个，第 {{ page }} 页</p>
 
       <el-table :data="list" stripe size="small" v-loading="loading">
@@ -114,6 +126,7 @@
         <span>{{ page }} / {{ pages }}</span>
         <el-button size="small" :disabled="page >= pages" @click="search(page + 1)">下一页</el-button>
       </div>
+      </template>
     </div>
   </div>
 </template>
@@ -123,7 +136,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { publicApi } from '../api'
 
-const form = reactive({ year: 2027, keyword: '', dept: '', place: '', major: '', edu: '', political: '' })
+const form = reactive({ year: null, keyword: '', dept: '', place: '', major: '', edu: '', political: '' })
 const list = ref([])
 const eduOptions = ref([])
 const yearOptions = ref([])
@@ -141,8 +154,9 @@ const loadingOpt = reactive({ post: false, dept: false, place: false })
 async function loadOpt(field, kw = '') {
   loadingOpt[field] = true
   try {
-    const rows = await publicApi.jobOptions({ year: form.year, field, kw: kw || '', limit: 60 })
-    opt[field] = rows || []
+    const body = await publicApi.jobOptions({ year: form.year, field, kw: kw || '', limit: 60 })
+    const rows = body?.data ?? body
+    opt[field] = Array.isArray(rows) ? rows : []
   } catch (e) {
     opt[field] = []
   } finally {
@@ -161,14 +175,16 @@ function reloadOptions() {
 }
 
 async function search(p) {
+  if (!form.year) return
   loading.value = true
   try {
-    const data = await publicApi.jobs({ ...form, pageNum: p, pageSize })
+    const body = await publicApi.jobs({ ...form, pageNum: p, pageSize })
+    const data = body?.data ?? body ?? {}
     list.value = data.list || []
     total.value = data.total || 0
     totalAll.value = data.allCount || 0
     yearCount.value = data.yearCount || 0
-    yearOptions.value = data.yearOptions || []
+    if (data.yearOptions) yearOptions.value = data.yearOptions
     eduOptions.value = data.eduOptions || []
     page.value = p
   } catch (e) {
@@ -190,6 +206,18 @@ function applyMajor(m) {
   search(1)
 }
 
+/** 选择某一年度岗位表：直接触发浏览器下载并保存文件 */
+function download(y) {
+  const name = y + 'guokao_jobs.xls'
+  const a = document.createElement('a')
+  a.href = '/static/positions/' + name
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  ElMessage.success(y + ' 年度岗位表开始下载')
+}
+
 function pickYear(y) {
   if (form.year === y) return
   form.year = y
@@ -208,10 +236,18 @@ function reset() {
   search(1)
 }
 
-onMounted(() => {
-  search(1)
-  reloadOptions()
-})
+async function initYears() {
+  try {
+    const body = await publicApi.jobs({ pageNum: 1, pageSize: 1 })
+    const data = body?.data ?? body ?? {}
+    yearOptions.value = data.yearOptions || []
+    totalAll.value = data.allCount || 0
+  } catch (e) {
+    yearOptions.value = [2027, 2026, 2025, 2024, 2023].map((y) => ({ name: y, value: 0 }))
+  }
+}
+
+onMounted(initYears)
 </script>
 
 <style scoped>
@@ -240,7 +276,14 @@ onMounted(() => {
 .major-tips button.on { border-color: var(--brand); background: rgba(193,39,45,.08); color: var(--brand-deep); }
 .major-tips button.clear { border-style: dashed; color: #9aa0a6; }
 .downloads { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
-.downloads a { padding: 4px 10px; border: 1px dashed var(--brand); border-radius: 8px; color: var(--brand-deep); text-decoration: none; }
+.dl-btn { height: 32px; padding: 0 14px; border: 1px dashed var(--brand); border-radius: 8px; background: #fff; color: var(--brand-deep); font-size: 13px; cursor: pointer; }
+.dl-btn:hover { background: rgba(193,39,45,.06); }
+.dl-tip { font-size: 12px; color: #9aa0a6; }
+.step { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; color: #333; font-weight: 600; }
+.step b { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 12px; }
+.step.dim { color: #9aa0a6; }
+.step.dim b { background: #c9ccd1; }
+.hint { margin: 6px 0 0; padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; background: #fafafa; border-radius: 12px; }
 .count { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
 </style>
