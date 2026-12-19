@@ -106,26 +106,6 @@
 
       <p v-if="!form.year" class="hint">请先在上方选择年份，再筛选或翻页。</p>
       <template v-else>
-      <p class="count">{{ form.year }} 年度共 {{ yearCount }} 个职位，当前筛选出 {{ total }} 个，第 {{ page }} 页</p>
-
-      <el-table :data="list" stripe size="small" v-loading="loading">
-        <el-table-column prop="deptName" label="部门" width="150" show-overflow-tooltip />
-        <el-table-column prop="bureau" label="用人司局" width="150" show-overflow-tooltip />
-        <el-table-column prop="postName" label="职位" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="major" label="专业要求" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="edu" label="学历" width="130" show-overflow-tooltip />
-        <el-table-column prop="political" label="政治面貌" width="100" show-overflow-tooltip />
-        <el-table-column prop="headcount" label="人数" width="60" />
-        <el-table-column prop="workPlace" label="工作地点" width="110" show-overflow-tooltip />
-        <el-table-column prop="postCode" label="职位代码" width="120" />
-      </el-table>
-
-      <div class="pager">
-        <el-button size="small" :disabled="page <= 1" @click="search(page - 1)">上一页</el-button>
-        <span>{{ page }} / {{ pages }}</span>
-        <el-button size="small" :disabled="page >= pages" @click="search(page + 1)">下一页</el-button>
-      </div>
-
       <section class="insight">
         <div class="insight-head">
           <h3>数据速览</h3>
@@ -153,17 +133,6 @@
 
         <div class="two-col">
           <div class="panel">
-            <div class="panel-title">学历要求分布 <i>点击即筛选</i></div>
-            <button v-for="e in eduOptions" :key="'e' + e.name" type="button" class="bar-row"
-                    :class="{ on: form.edu === e.name }" @click="pickEdu(e.name)">
-              <span class="bar-name">{{ e.name }}</span>
-              <span class="bar"><i :style="{ width: barWidth(e.value, maxEdu) }"></i></span>
-              <span class="bar-num">{{ e.value }}</span>
-            </button>
-            <p v-if="!eduOptions.length" class="panel-empty">暂无数据</p>
-          </div>
-
-          <div class="panel">
             <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
             <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
                     :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
@@ -173,6 +142,17 @@
             </button>
             <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
           </div>
+
+          <div class="panel">
+            <div class="panel-title">学历要求分布 <i>点击即筛选</i></div>
+            <button v-for="e in eduOptions" :key="'e' + e.name" type="button" class="bar-row"
+                    :class="{ on: form.edu === e.name }" @click="pickEdu(e.name)">
+              <span class="bar-name">{{ e.name }}</span>
+              <span class="bar"><i :style="{ width: barWidth(e.value, maxEdu) }"></i></span>
+              <span class="bar-num">{{ e.value }}</span>
+            </button>
+            <p v-if="!eduOptions.length" class="panel-empty">暂无数据</p>
+          </div>
         </div>
 
         <div class="tips">
@@ -180,6 +160,26 @@
           <div class="tip"><b>数据来源</b>国家公务员局 2023—2027 年度《招考简章》，共 97553 条职位，可按年度下载原表核对。</div>
         </div>
       </section>
+
+      <p class="count">{{ form.year }} 年度共 {{ yearCount }} 个职位，当前筛选出 {{ total }} 个，第 {{ page }} 页</p>
+
+      <el-table :data="list" stripe size="small" v-loading="loading">
+        <el-table-column prop="deptName" label="部门" width="150" show-overflow-tooltip />
+        <el-table-column prop="bureau" label="用人司局" width="150" show-overflow-tooltip />
+        <el-table-column prop="postName" label="职位" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="major" label="专业要求" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="edu" label="学历" width="130" show-overflow-tooltip />
+        <el-table-column prop="political" label="政治面貌" width="100" show-overflow-tooltip />
+        <el-table-column prop="headcount" label="人数" width="60" />
+        <el-table-column prop="workPlace" label="工作地点" width="110" show-overflow-tooltip />
+        <el-table-column prop="postCode" label="职位代码" width="120" />
+      </el-table>
+
+      <div class="pager">
+        <el-button size="small" :disabled="page <= 1" @click="search(page - 1)">上一页</el-button>
+        <span>{{ page }} / {{ pages }}</span>
+        <el-button size="small" :disabled="page >= pages" @click="search(page + 1)">下一页</el-button>
+      </div>
       </template>
     </div>
   </div>
@@ -372,7 +372,7 @@ onMounted(initYears)
 .hint { margin: 6px 0 0; padding: 26px 0; text-align: center; color: var(--muted); font-size: 13px; background: #fafafa; border-radius: 12px; }
 .count { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-.insight { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.insight { margin: 4px 0 18px; padding-bottom: 16px; border-bottom: 1px dashed var(--line); }
 .insight-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .insight-head h3 { margin: 0; font-size: 16px; }
 .insight-head span { font-size: 12px; color: var(--muted); }
