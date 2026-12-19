@@ -9,15 +9,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 招考职位查询（2027 国考招考简章）
+ * 招考职位查询（2023—2027 国考招考简章）
  */
 @Mapper
 public interface JobPostMapper {
 
-    @Select("""
-            <script>
-            SELECT * FROM job_post
+    String WHERE = """
             <where>
+              <if test="year != null">AND year = #{year}</if>
               <if test="keyword != null and keyword != ''">
                 AND (post_name LIKE CONCAT('%', #{keyword}, '%')
                      OR dept_name LIKE CONCAT('%', #{keyword}, '%')
@@ -29,19 +28,32 @@ public interface JobPostMapper {
               <if test="edu != null and edu != ''">AND edu LIKE CONCAT('%', #{edu}, '%')</if>
               <if test="place != null and place != ''">AND work_place LIKE CONCAT('%', #{place}, '%')</if>
               <if test="major != null and major != ''">AND major LIKE CONCAT('%', #{major}, '%')</if>
+              <if test="majorList != null and majorList.size() > 0">
+                AND (
+                <foreach collection="majorList" item="mw" separator=" OR ">major LIKE CONCAT('%', #{mw}, '%')</foreach>
+                )
+              </if>
               <if test="nature != null and nature != ''">AND org_nature LIKE CONCAT('%', #{nature}, '%')</if>
               <if test="political != null and political != ''">AND political LIKE CONCAT('%', #{political}, '%')</if>
               <if test="level != null and level != ''">AND org_level LIKE CONCAT('%', #{level}, '%')</if>
             </where>
+            """;
+
+    @Select("""
+            <script>
+            SELECT * FROM job_post
+            """ + WHERE + """
             ORDER BY id
             LIMIT #{offset}, #{pageSize}
             </script>
             """)
-    List<JobPost> search(@Param("keyword") String keyword,
+    List<JobPost> search(@Param("year") Integer year,
+                         @Param("keyword") String keyword,
                          @Param("dept") String dept,
                          @Param("edu") String edu,
                          @Param("place") String place,
                          @Param("major") String major,
+                         @Param("majorList") List<String> majorList,
                          @Param("nature") String nature,
                          @Param("political") String political,
                          @Param("level") String level,
@@ -51,37 +63,42 @@ public interface JobPostMapper {
     @Select("""
             <script>
             SELECT COUNT(*) FROM job_post
-            <where>
-              <if test="keyword != null and keyword != ''">
-                AND (post_name LIKE CONCAT('%', #{keyword}, '%')
-                     OR dept_name LIKE CONCAT('%', #{keyword}, '%')
-                     OR bureau LIKE CONCAT('%', #{keyword}, '%')
-                     OR major LIKE CONCAT('%', #{keyword}, '%')
-                     OR post_code LIKE CONCAT('%', #{keyword}, '%'))
-              </if>
-              <if test="dept != null and dept != ''">AND dept_name LIKE CONCAT('%', #{dept}, '%')</if>
-              <if test="edu != null and edu != ''">AND edu LIKE CONCAT('%', #{edu}, '%')</if>
-              <if test="place != null and place != ''">AND work_place LIKE CONCAT('%', #{place}, '%')</if>
-              <if test="major != null and major != ''">AND major LIKE CONCAT('%', #{major}, '%')</if>
-              <if test="nature != null and nature != ''">AND org_nature LIKE CONCAT('%', #{nature}, '%')</if>
-              <if test="political != null and political != ''">AND political LIKE CONCAT('%', #{political}, '%')</if>
-              <if test="level != null and level != ''">AND org_level LIKE CONCAT('%', #{level}, '%')</if>
-            </where>
+            """ + WHERE + """
             </script>
             """)
-    long count(@Param("keyword") String keyword,
+    long count(@Param("year") Integer year,
+               @Param("keyword") String keyword,
                @Param("dept") String dept,
                @Param("edu") String edu,
                @Param("place") String place,
                @Param("major") String major,
+               @Param("majorList") List<String> majorList,
                @Param("nature") String nature,
                @Param("political") String political,
                @Param("level") String level);
 
+    @Select("""
+            <script>
+            SELECT COUNT(*) FROM job_post
+            <where><if test="year != null">AND year = #{year}</if></where>
+            </script>
+            """)
+    long countByYear(@Param("year") Integer year);
+
     @Select("SELECT COUNT(*) FROM job_post")
     long countAll();
 
+    /** 年度清单，供前端切换 */
+    @Select("SELECT year AS name, COUNT(*) AS value FROM job_post GROUP BY year ORDER BY year DESC")
+    List<Map<String, Object>> yearOptions();
+
     /** 学历取值清单，供前端下拉 */
-    @Select("SELECT edu AS name, COUNT(*) AS value FROM job_post GROUP BY edu ORDER BY value DESC")
-    List<Map<String, Object>> eduOptions();
+    @Select("""
+            <script>
+            SELECT edu AS name, COUNT(*) AS value FROM job_post
+            <where><if test="year != null">AND year = #{year}</if></where>
+            GROUP BY edu ORDER BY value DESC
+            </script>
+            """)
+    List<Map<String, Object>> eduOptions(@Param("year") Integer year);
 }

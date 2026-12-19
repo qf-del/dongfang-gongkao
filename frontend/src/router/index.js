@@ -15,6 +15,7 @@ const routes = [
       { path: 'wrong-book', component: () => import('../views/WrongBook.vue'), meta: { title: '我的错题本' } },
       { path: 'my-stats', component: () => import('../views/MyStats.vue'), meta: { title: '我的学习数据' } },
       { path: 'registration', component: () => import('../views/Registration.vue'), meta: { title: '考试报名' } },
+      { path: 'jobs', component: () => import('../views/Jobs.vue'), meta: { title: '国考岗位查询' } },
       { path: 'admin', component: () => import('../views/admin/Dashboard.vue'), meta: { title: '数据看板', admin: true } },
       { path: 'admin/registrations', component: () => import('../views/admin/Registrations.vue'), meta: { title: '报名审核', admin: true } },
       { path: 'admin/students', component: () => import('../views/admin/Students.vue'), meta: { title: '学员管理', admin: true } },

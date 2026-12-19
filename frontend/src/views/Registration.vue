@@ -151,49 +151,7 @@
     </section>
 
     <section class="section tight" id="jobs">
-      <div class="sec-head">
-        <div><span class="eyebrow">POSITION SEARCH</span><h2>2027 国考岗位查询</h2></div>
-        <p>数据来自《中央机关及其直属机构 2027 年度考试录用公务员招考简章》，共 {{ jobTotalAll }} 个职位。</p>
-      </div>
-      <div class="rec-card">
-        <div class="job-filter">
-          <input v-model.trim="jobForm.keyword" type="text" placeholder="职位名称 / 部门 / 专业 / 职位代码" @keyup.enter="searchJobs(1)" />
-          <input v-model.trim="jobForm.dept" type="text" placeholder="部门名称，如 税务局" @keyup.enter="searchJobs(1)" />
-          <input v-model.trim="jobForm.place" type="text" placeholder="工作地点，如 云南" @keyup.enter="searchJobs(1)" />
-          <input v-model.trim="jobForm.major" type="text" placeholder="专业，如 计算机" @keyup.enter="searchJobs(1)" />
-          <select v-model="jobForm.edu">
-            <option value="">学历不限</option>
-            <option v-for="e in jobEduOptions" :key="e.name" :value="e.name">{{ e.name }}（{{ e.value }}）</option>
-          </select>
-          <select v-model="jobForm.political">
-            <option value="">政治面貌不限</option>
-            <option value="中共党员">中共党员</option>
-            <option value="共青团员">共青团员</option>
-            <option value="不限">不限</option>
-          </select>
-          <button type="button" class="job-btn" @click="searchJobs(1)">查询</button>
-          <button type="button" class="job-btn ghost" @click="resetJobs">重置</button>
-          <a class="job-dl" href="/static/positions/2027guokao_jobs.xls" download>下载岗位表（.xls）</a>
-        </div>
-
-        <p class="job-count">共 {{ jobTotal }} 个职位符合条件，当前第 {{ jobPage }} 页</p>
-        <el-table :data="jobList" stripe size="small" v-loading="jobLoading">
-          <el-table-column prop="deptName" label="部门" width="150" show-overflow-tooltip />
-          <el-table-column prop="bureau" label="用人司局" width="150" show-overflow-tooltip />
-          <el-table-column prop="postName" label="职位" min-width="180" show-overflow-tooltip />
-          <el-table-column prop="major" label="专业要求" min-width="200" show-overflow-tooltip />
-          <el-table-column prop="edu" label="学历" width="130" show-overflow-tooltip />
-          <el-table-column prop="political" label="政治面貌" width="100" show-overflow-tooltip />
-          <el-table-column prop="headcount" label="人数" width="60" />
-          <el-table-column prop="workPlace" label="工作地点" width="110" show-overflow-tooltip />
-          <el-table-column prop="postCode" label="职位代码" width="120" />
-        </el-table>
-        <div class="job-page">
-          <el-button size="small" :disabled="jobPage <= 1" @click="searchJobs(jobPage - 1)">上一页</el-button>
-          <span>{{ jobPage }} / {{ jobPages }}</span>
-          <el-button size="small" :disabled="jobPage >= jobPages" @click="searchJobs(jobPage + 1)">下一页</el-button>
-        </div>
-      </div>
+      <JobSearch />
     </section>
 
     <section class="section tight" id="courses">
@@ -267,6 +225,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { publicApi, registrationApi } from '../api'
+import JobSearch from '../components/JobSearch.vue'
 
 const posts = ['2028 国考', '2028 云南省考', '事业单位联考', '烟草', '选调生', '西部计划', '考研 / 考公一起准备']
 const grades = ['2026级', '2025级', '2024级', '2023级', '2022级']
@@ -328,46 +287,8 @@ const mine = ref([])
 const submitting = ref(false)
 const done = ref(false)
 
-/* ===== 岗位查询 ===== */
-const jobForm = reactive({ keyword: '', dept: '', place: '', major: '', edu: '', political: '' })
-const jobList = ref([])
-const jobEduOptions = ref([])
-const jobTotal = ref(0)
-const jobTotalAll = ref(0)
-const jobPage = ref(1)
-const jobPageSize = 10
-const jobLoading = ref(false)
-const jobPages = computed(() => Math.max(1, Math.ceil(jobTotal.value / jobPageSize)))
+/* 岗位查询已抽成公共组件 components/JobSearch.vue，导航「岗位查询」与本页共用 */
 
-async function searchJobs(page) {
-  jobLoading.value = true
-  try {
-    const data = await publicApi.jobs({
-      ...jobForm,
-      pageNum: page,
-      pageSize: jobPageSize
-    })
-    jobList.value = data.list || []
-    jobTotal.value = data.total || 0
-    jobTotalAll.value = data.allCount || 0
-    jobEduOptions.value = data.eduOptions || []
-    jobPage.value = page
-  } catch (e) {
-    ElMessage.error(e?.message || '岗位查询失败')
-  } finally {
-    jobLoading.value = false
-  }
-}
-
-function resetJobs() {
-  jobForm.keyword = ''
-  jobForm.dept = ''
-  jobForm.place = ''
-  jobForm.major = ''
-  jobForm.edu = ''
-  jobForm.political = ''
-  searchJobs(1)
-}
 const last = ref({})
 const errMsg = ref('')
 const auditVisible = ref(false)
@@ -427,20 +348,12 @@ const showAudit = async (id) => {
 
 onMounted(() => {
   loadMine()
-  searchJobs(1)
 })
 </script>
 
 <style scoped>
 .gk { margin: -28px -24px -48px; }
-.job-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.job-filter input, .job-filter select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; min-width: 150px; flex: 1 1 150px; }
-.job-filter input:focus, .job-filter select:focus { outline: none; border-color: var(--brand); }
-.job-btn { height: 36px; padding: 0 18px; border: none; border-radius: 10px; background: var(--brand); color: #fff; font-size: 13px; cursor: pointer; }
-.job-btn.ghost { background: #f2f3f5; color: #555; }
-.job-dl { height: 36px; line-height: 36px; padding: 0 14px; border-radius: 10px; border: 1px dashed var(--brand); color: var(--brand-deep); font-size: 13px; text-decoration: none; }
-.job-count { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
-.job-page { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--muted); }.section { padding: 50px 0; }
+.section { padding: 50px 0; }
 .section.tight { padding: 32px 0; }
 .section.tight:first-child { padding-top: 34px; }
 .eyebrow { font-size: 11.5px; letter-spacing: .22em; color: var(--brand-deep); font-weight: 500; text-transform: uppercase; }

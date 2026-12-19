@@ -53,6 +53,7 @@ const navItems = computed(() => {
   const base = [
     { path: '/home', label: '首页' },
     { path: '/registration', label: '报名' },
+    { path: '/jobs', label: '岗位查询' },
     { path: '/practice', label: '刷题' },
     { path: '/wrong-book', label: '错题本' },
     { path: '/my-stats', label: '学习数据' }

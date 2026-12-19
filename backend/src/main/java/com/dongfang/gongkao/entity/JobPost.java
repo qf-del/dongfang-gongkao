@@ -1,11 +1,13 @@
 package com.dongfang.gongkao.entity;
 
 /**
- * 招考职位（2027 国考招考简章导入），对应表 job_post
+ * 招考职位（2023—2027 国考招考简章导入），对应表 job_post
  */
 public class JobPost {
 
     private Long id;
+    /** 招考年度，如 2027 */
+    private Integer year;
     private String sheet;
     private String deptCode;
     private String deptName;
@@ -33,6 +35,9 @@ public class JobPost {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public Integer getYear() { return year; }
+    public void setYear(Integer year) { this.year = year; }
 
     public String getSheet() { return sheet; }
     public void setSheet(String sheet) { this.sheet = sheet; }

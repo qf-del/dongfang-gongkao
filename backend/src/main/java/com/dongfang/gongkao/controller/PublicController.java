@@ -12,6 +12,7 @@ import com.dongfang.gongkao.service.RegistrationService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +41,8 @@ public class PublicController {
 
     /** 招考职位查询：按关键词、学历、工作地点、专业等筛选，分页返回 */
     @GetMapping("/jobs")
-    public ApiResponse<Map<String, Object>> jobs(@RequestParam(required = false) String keyword,
+    public ApiResponse<Map<String, Object>> jobs(@RequestParam(required = false) Integer year,
+                                                 @RequestParam(required = false) String keyword,
                                                  @RequestParam(required = false) String dept,
                                                  @RequestParam(required = false) String edu,
                                                  @RequestParam(required = false) String place,
@@ -52,17 +54,47 @@ public class PublicController {
                                                  @RequestParam(defaultValue = "10") int pageSize) {
         if (pageNum < 1) pageNum = 1;
         if (pageSize < 1 || pageSize > 50) pageSize = 10;
-        long total = jobPostMapper.count(keyword, dept, edu, place, major, nature, political, level);
-        List<JobPost> list = jobPostMapper.search(keyword, dept, edu, place, major, nature, political, level,
+        List<String> majorList = majorTerms(major);
+        long total = jobPostMapper.count(year, keyword, dept, edu, place, null, majorList, nature, political, level);
+        List<JobPost> list = jobPostMapper.search(year, keyword, dept, edu, place, null, majorList, nature, political, level,
                 (pageNum - 1) * pageSize, pageSize);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("total", total);
         data.put("pageNum", pageNum);
         data.put("pageSize", pageSize);
         data.put("list", list);
-        data.put("eduOptions", jobPostMapper.eduOptions());
+        data.put("year", year);
+        data.put("yearOptions", jobPostMapper.yearOptions());
+        data.put("eduOptions", jobPostMapper.eduOptions(year));
         data.put("allCount", jobPostMapper.countAll());
+        data.put("yearCount", jobPostMapper.countByYear(year != null ? year : 2027));
+        data.put("majorTerms", majorList);
         return ApiResponse.ok(data);
+    }
+
+    /**
+     * 专业匹配词展开：输入「计算机类 / 计算机科学与技术 / 软件工程」等，都能命中岗位表里的大类或小类写法。
+     * 规则：按分隔符拆成多个词；每个词补一条去掉「类 / 专业」的写法；再取专业名主干（如 计算机科学与技术 → 计算机）。
+     */
+    private static List<String> majorTerms(String major) {
+        List<String> out = new ArrayList<>();
+        if (major == null || major.isBlank()) return out;
+        String[] parts = major.split("[,，、;；/|+]+|\\s+");
+        for (String raw : parts) {
+            String t = raw.trim();
+            if (t.isEmpty()) continue;
+            addTerm(out, t);
+            if (t.length() > 2 && t.endsWith("类")) addTerm(out, t.substring(0, t.length() - 1));
+            else if (t.length() > 3 && t.endsWith("专业")) addTerm(out, t.substring(0, t.length() - 2));
+            String stem = t.split("科学|技术|工程|与管理|管理|与|及|类|专业|等")[0].trim();
+            if (stem.length() >= 2) addTerm(out, stem);
+        }
+        if (out.size() > 8) return out.subList(0, 8);
+        return out;
+    }
+
+    private static void addTerm(List<String> out, String t) {
+        if (t != null && !t.isBlank() && !out.contains(t)) out.add(t);
     }
 
     @GetMapping("/announcements")
