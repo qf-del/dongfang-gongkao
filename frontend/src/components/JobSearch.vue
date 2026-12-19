@@ -63,19 +63,18 @@
         </label>
         <label class="fld">
           <span>学历</span>
-          <select v-model="form.edu">
-            <option value="">学历不限</option>
-            <option v-for="e in eduOptions" :key="e.name" :value="e.name">{{ e.name }}（{{ e.value }}）</option>
-          </select>
+          <el-select v-model="form.edu" clearable placeholder="学历不限" @change="search(1)">
+            <el-option v-for="e in eduOptions" :key="e.name" :label="e.name" :value="e.name">
+              <span>{{ e.name }}</span>
+              <span class="opt-num">{{ e.value }}</span>
+            </el-option>
+          </el-select>
         </label>
         <label class="fld">
           <span>政治面貌</span>
-          <select v-model="form.political">
-            <option value="">政治面貌不限</option>
-            <option value="中共党员">中共党员</option>
-            <option value="共青团员">共青团员</option>
-            <option value="不限">不限</option>
-          </select>
+          <el-select v-model="form.political" clearable placeholder="政治面貌不限" @change="search(1)">
+            <el-option v-for="p in politicalOptions" :key="p" :label="p" :value="p" />
+          </el-select>
         </label>
         <div class="fld btns">
           <button type="button" class="job-btn" @click="search(1)">查询</button>
@@ -196,6 +195,8 @@ async function search(p) {
 
 const majorTips = ['计算机类', '计算机科学与技术', '软件工程', '法学类', '经济学类', '会计学', '汉语言文学', '数学类']
 
+const politicalOptions = ['中共党员', '共青团员', '不限']
+
 const majorGroups = [
   { label: '计算机相关（大类 / 小类）', options: ['计算机类', '计算机科学与技术', '软件工程', '网络工程', '信息安全', '物联网工程', '数据科学与大数据技术', '人工智能', '数字媒体技术'] },
   { label: '其他常见大类', options: ['法学类', '经济学类', '财政学类', '金融学类', '中国语言文学类', '数学类', '统计学类', '电子信息类', '自动化类', '机械类', '管理科学与工程类', '工商管理类', '公共管理类', '新闻传播学类'] }
@@ -260,13 +261,15 @@ onMounted(initYears)
 .years button span { color: #9aa0a6; font-size: 12px; }
 .years button.on { border-color: var(--brand); background: var(--brand); color: #fff; }
 .years button.on span { color: rgba(255,255,255,.8); }
-.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 12px; margin-bottom: 14px; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 12px; margin-bottom: 14px; font-size: 13px; }
 .fld { display: flex; flex-direction: column; gap: 5px; }
-.fld > span { font-size: 12px; color: var(--muted); }
+.fld > span { font-size: 12px; line-height: 18px; color: var(--muted); }
 .fld > input, .fld > select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; width: 100%; }
 .fld > input:focus, .fld > select:focus { outline: none; border-color: var(--brand); }
-.fld :deep(.el-select) { width: 100%; }
-.fld :deep(.el-select__wrapper) { min-height: 36px; }
+.fld :deep(.el-select) { width: 100%; font-size: 13px; }
+.fld :deep(.el-select__wrapper) { min-height: 36px; font-size: 13px; box-shadow: 0 0 0 1px var(--line) inset; border-radius: 10px; }
+.fld :deep(.el-select__placeholder), .fld :deep(.el-select__selected-item), .fld :deep(.el-select__input) { font-size: 13px; }
+.fld :deep(.el-select__placeholder) { color: #9aa0a6; }
 .opt-num { float: right; margin-left: 12px; color: #9aa0a6; font-size: 12px; }
 .fld.btns { flex-direction: row; align-items: flex-end; gap: 8px; }
 .job-btn { height: 36px; padding: 0 20px; border: none; border-radius: 10px; background: var(--brand); color: #fff; font-size: 13px; cursor: pointer; }
