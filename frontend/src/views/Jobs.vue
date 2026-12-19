@@ -9,5 +9,5 @@ import JobSearch from '../components/JobSearch.vue'
 </script>
 
 <style scoped>
-.jobs-page { padding: 8px 0 40px; }
+.jobs-page { padding: 8px 0 4px; }
 </style>

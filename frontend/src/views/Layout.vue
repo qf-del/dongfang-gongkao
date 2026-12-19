@@ -117,8 +117,8 @@ const logout = () => {
 }
 .btn:hover { border-color: var(--brand); color: var(--brand-deep); }
 
-.main { max-width: 1160px; width: 100%; margin: 0 auto; padding: 28px 24px 48px; flex: 1; }
-.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 26px 24px 34px; }
+.main { max-width: 1160px; width: 100%; margin: 0 auto; padding: 28px 24px 18px; flex: 1; }
+.foot { text-align: center; color: var(--muted); font-size: 12px; padding: 16px 24px 26px; }
 
 @media (max-width: 900px) {
   .top-in { flex-wrap: wrap; height: auto; padding: 9px 16px 7px; gap: 8px; }
