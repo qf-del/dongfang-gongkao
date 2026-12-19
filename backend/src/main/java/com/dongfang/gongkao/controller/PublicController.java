@@ -91,7 +91,29 @@ public class PublicController {
         };
         if (col == null) return ApiResponse.ok(List.of());
         if (limit < 1 || limit > 200) limit = 60;
+        // 专业一列是「本科：历史学（060101）、政治学…」这类长文本，直接分组无意义，改按常见专业大类统计
+        if ("major".equals(field)) return ApiResponse.ok(majorBuckets(year, limit));
         return ApiResponse.ok(jobPostMapper.optionList(year, col, kw, limit));
+    }
+
+    /** 专业大类候选：名称 → 统计用关键词（与筛选时的匹配词保持一致） */
+    private static final String[][] MAJOR_BUCKETS = {
+            {"计算机类", "计算机"}, {"法学类", "法学"}, {"经济学类", "经济学"}, {"会计学", "会计"},
+            {"汉语言文学", "汉语言文学"}, {"数学类", "数学"}, {"电子信息类", "电子信息"}, {"工商管理类", "工商管理"}
+    };
+
+    private List<Map<String, Object>> majorBuckets(Integer year, int limit) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (String[] b : MAJOR_BUCKETS) {
+            long c = jobPostMapper.countByMajorKw(year, b[1]);
+            if (c <= 0) continue;
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("name", b[0]);
+            row.put("value", c);
+            out.add(row);
+        }
+        out.sort((x, y) -> Long.compare((Long) y.get("value"), (Long) x.get("value")));
+        return out.size() > limit ? out.subList(0, limit) : out;
     }
 
     /**

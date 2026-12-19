@@ -133,14 +133,14 @@
 
         <div class="two-col">
           <div class="panel">
-            <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
-            <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
-                    :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
-              <span class="bar-name">{{ d.name }}</span>
-              <span class="bar"><i :style="{ width: barWidth(d.value, maxDept) }"></i></span>
-              <span class="bar-num">{{ d.value }}</span>
+            <div class="panel-title">专业需求分布 <i>点击即筛选</i></div>
+            <button v-for="m in topMajors" :key="'m' + m.name" type="button" class="bar-row"
+                    :class="{ on: form.major === m.name }" @click="applyMajor(m.name)">
+              <span class="bar-name">{{ m.name }}</span>
+              <span class="bar"><i :style="{ width: barWidth(m.value, maxMajor) }"></i></span>
+              <span class="bar-num">{{ m.value }}</span>
             </button>
-            <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
+            <p v-if="!topMajors.length" class="panel-empty">暂无数据</p>
           </div>
 
           <div class="panel">
@@ -152,6 +152,17 @@
               <span class="bar-num">{{ e.value }}</span>
             </button>
             <p v-if="!eduOptions.length" class="panel-empty">暂无数据</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">招录人数最多的部门 <i>点击即筛选</i></div>
+            <button v-for="d in topDepts" :key="'d' + d.name" type="button" class="bar-row"
+                    :class="{ on: form.dept === d.name }" @click="pickDept(d.name)">
+              <span class="bar-name">{{ d.name }}</span>
+              <span class="bar"><i :style="{ width: barWidth(d.value, maxDept) }"></i></span>
+              <span class="bar-num">{{ d.value }}</span>
+            </button>
+            <p v-if="!topDepts.length" class="panel-empty">暂无数据</p>
           </div>
         </div>
 
@@ -205,7 +216,9 @@ const pages = computed(() => Math.max(1, Math.ceil(total.value / pageSize)))
 const opt = reactive({ post: [], dept: [], place: [] })
 const loadingOpt = reactive({ post: false, dept: false, place: false })
 const topDepts = ref([])
+const topMajors = ref([])
 const maxDept = computed(() => Math.max(1, ...topDepts.value.map((d) => Number(d.value) || 0)))
+const maxMajor = computed(() => Math.max(1, ...topMajors.value.map((m) => Number(m.value) || 0)))
 const maxEdu = computed(() => Math.max(1, ...eduOptions.value.map((e) => Number(e.value) || 0)))
 
 function barWidth(v, max) {
@@ -219,6 +232,16 @@ async function loadTopDepts() {
     topDepts.value = Array.isArray(rows) ? rows : []
   } catch (e) {
     topDepts.value = []
+  }
+}
+
+async function loadTopMajors() {
+  try {
+    const body = await publicApi.jobOptions({ year: form.year, field: 'major', limit: 8 })
+    const rows = body?.data ?? body
+    topMajors.value = Array.isArray(rows) ? rows : []
+  } catch (e) {
+    topMajors.value = []
   }
 }
 
@@ -254,6 +277,7 @@ function reloadOptions() {
   loadOpt('dept')
   loadOpt('place')
   loadTopDepts()
+  loadTopMajors()
 }
 
 async function search(p) {
@@ -378,14 +402,14 @@ onMounted(initYears)
 .stat { padding: 12px 14px; border-radius: 12px; background: #faf7f4; }
 .stat b { display: block; font-size: 20px; color: var(--brand-deep); line-height: 1.3; }
 .stat span { font-size: 12px; color: var(--muted); }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .panel { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .panel-title { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 8px; }
 .panel-title i { font-style: normal; font-weight: 400; font-size: 12px; color: #9aa0a6; margin-left: 6px; }
 .bar-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; border: none; background: none; cursor: pointer; font-size: 12px; color: #555; text-align: left; }
 .bar-row:hover .bar-name { color: var(--brand-deep); }
 .bar-row.on .bar-name { color: var(--brand-deep); font-weight: 600; }
-.bar-name { flex: 0 0 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-name { flex: 0 0 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar { flex: 1; height: 8px; border-radius: 4px; background: #f2f3f5; overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, rgba(193,39,45,.55), var(--brand)); }
 .bar-num { flex: 0 0 52px; text-align: right; color: #9aa0a6; }

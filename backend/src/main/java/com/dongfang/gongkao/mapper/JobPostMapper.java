@@ -123,4 +123,16 @@ public interface JobPostMapper {
                                          @Param("col") String col,
                                          @Param("kw") String kw,
                                          @Param("limit") int limit);
+
+    /** 按专业关键词统计职位数，用于「专业需求分布」 */
+    @Select("""
+            <script>
+            SELECT COUNT(*) FROM job_post
+            <where>
+              <if test="year != null">AND year = #{year}</if>
+              AND major LIKE CONCAT('%', #{kw}, '%')
+            </where>
+            </script>
+            """)
+    long countByMajorKw(@Param("year") Integer year, @Param("kw") String kw);
 }
